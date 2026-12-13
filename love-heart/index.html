@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>I Love You — Glowing Heart Symphony</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #040102;
+      background-image:
+        radial-gradient(circle at 50% 48%, rgba(95, 8, 26, 0.42) 0%, rgba(30, 2, 8, 0.6) 45%, #040102 85%);
+      color: #ff2446;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Ambient floating particles canvas */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Soft glowing aura behind the heart */
+    #heart-aura {
+      position: absolute;
+      width: 540px;
+      height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 25, 65, 0.22) 0%, rgba(255, 10, 45, 0.05) 55%, transparent 75%);
+      filter: blur(28px);
+      pointer-events: none;
+      z-index: 1;
+      transition: transform 0.6s ease;
+    }
+
+    #heart-aura.pulsing {
+      animation: auraPulse 3s infinite ease-in-out;
+    }
+
+    #heart-wrapper {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      padding: 20px;
+      z-index: 2;
+    }
+
+    #heart-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5px;
+      user-select: none;
+    }
+
+    #heart-container.beating {
+      animation: heartbeat 3s infinite ease-in-out;
+    }
+
+    .heart-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 13.5px;
+      width: 100%;
+    }
+
+    .half {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow: hidden;
+    }
+
+    .half.left {
+      justify-content: flex-end;
+    }
+
+    .half.right {
+      justify-content: flex-start;
+    }
+
+    .center-cleavage {
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .phrase {
+      font-size: 10.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      color: #ff1e42;
+      text-shadow:
+        0 0 6px rgba(255, 30, 66, 0.85),
+        0 0 15px rgba(255, 10, 50, 0.5);
+      opacity: 0;
+      transform: translateY(6px) scale(0.65);
+      filter: blur(2px);
+      transition:
+        opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.75s ease,
+        color 0.3s ease,
+        text-shadow 0.3s ease;
+      cursor: pointer;
+    }
+
+    .phrase.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+
+    .phrase.highlight {
+      color: #ffb3c1;
+      text-shadow:
+        0 0 8px #ff758f,
+        0 0 20px #ff1e42,
+        0 0 30px rgba(255, 30, 66, 0.8);
+    }
+
+    .phrase:hover {
+      color: #ffffff !important;
+      text-shadow:
+        0 0 10px #ffffff,
+        0 0 22px #ff4d6d,
+        0 0 38px #ff1e42 !important;
+      transform: scale(1.38) !important;
+      z-index: 10;
+    }
+
+    /* Bottom floating glassmorphism bar */
+    #controls {
+      position: fixed;
+      bottom: 24px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      z-index: 10;
+      background: rgba(20, 4, 9, 0.65);
+      border: 1px solid rgba(255, 45, 85, 0.3);
+      backdrop-filter: blur(12px);
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 25, 65, 0.15);
+    }
+
+    .ctrl-btn {
+      background: rgba(255, 30, 66, 0.18);
+      border: 1px solid rgba(255, 60, 95, 0.45);
+      color: #ffe0e6;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.25s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 30, 66, 0.38);
+      border-color: #ff758f;
+      transform: translateY(-1px);
+      box-shadow: 0 0 14px rgba(255, 30, 66, 0.4);
+    }
+
+    .ctrl-btn.active {
+      background: linear-gradient(135deg, #ff1e42, #c9184a);
+      border-color: #ffb3c1;
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(255, 30, 66, 0.6);
+    }
+
+    #language-tooltip {
+      color: #ffb3c1;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 0 8px;
+      min-width: 165px;
+      text-align: center;
+      letter-spacing: 0.3px;
+      transition: opacity 0.25s ease;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.038); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.022); }
+      70% { transform: scale(1); }
+    }
+
+    @keyframes auraPulse {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      14% { transform: scale(1.12); opacity: 1; }
+      28% { transform: scale(1); opacity: 0.85; }
+      42% { transform: scale(1.07); opacity: 0.95; }
+      70% { transform: scale(1); opacity: 0.85; }
+    }
+
+    @media (max-width: 768px) {
+      #heart-wrapper {
+        transform: scale(0.54);
+      }
+      #heart-aura {
+        width: 320px;
+        height: 300px;
+      }
+      #language-tooltip {
+        min-width: 120px;
+        font-size: 11.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="bg-canvas"></canvas>
+  <div id="heart-aura"></div>
+
+  <div id="heart-wrapper">
+    <div id="heart-container"></div>
+  </div>
+
+  <div id="controls">
+    <button id="music-btn" class="ctrl-btn">♪ Play Melody</button>
+    <div id="language-tooltip">Hover over any phrase</div>
+    <button id="replay-btn" class="ctrl-btn">↻ Replay</button>
+  </div>
+
+  <script>
+    /* =========================================================
+       1. ROMANTIC PIANO SYNTHESIZER (WEB AUDIO API)
+       ========================================================= */
+    class RomanticPiano {
+      constructor() {
+        this.ctx = null;
+        this.isPlaying = false;
+        this.timer = null;
+        this.step = 0;
+
+        // Gentle romantic piano progression (Fmaj7 -> Em7 -> Dm7 -> Cmaj7)
+        // Frequencies in Hz
+        this.notes = [
+          // Bar 1: Fmaj7 arpeggio + tender high melody
+          174.61, 261.63, 329.63, 440.00, 523.25, 493.88, 440.00, 329.63,
+          // Bar 2: Em7
+          164.81, 246.94, 293.66, 392.00, 493.88, 440.00, 392.00, 293.66,
+          // Bar 3: Dm7
+          146.83, 220.00, 261.63, 349.23, 440.00, 392.00, 349.23, 329.63,
+          // Bar 4: Cmaj7 resolution
+          130.81, 196.00, 246.94, 329.63, 392.00, 329.63, 293.66, 246.94
+        ];
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, isMelody = false) {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const filter = this.ctx.createBiquadFilter();
+
+        // Warm soft piano-like timbre (sine + subtle triangle harmonic)
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(freq, now);
+
+        osc2.type = "triangle";
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        const subGain = this.ctx.createGain();
+        subGain.gain.setValueAtTime(0.06, now);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(isMelody ? 1400 : 850, now);
+
+        const peakGain = isMelody ? 0.13 : 0.08;
+        const duration = isMelody ? 2.4 : 1.8;
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(peakGain, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc1.connect(filter);
+        osc2.connect(subGain);
+        subGain.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + duration + 0.1);
+        osc2.stop(now + duration + 0.1);
+      }
+
+      toggle(btnElement) {
+        if (this.isPlaying) {
+          this.stop(btnElement);
+        } else {
+          this.start(btnElement);
+        }
+      }
+
+      start(btnElement) {
+        this.init();
+        if (this.isPlaying) return;
+        this.isPlaying = true;
+        btnElement.classList.add("active");
+        btnElement.innerHTML = "❚❚ Pause Melody";
+
+        const tick = () => {
+          if (!this.isPlaying) return;
+          const idx = this.step % this.notes.length;
+          const isMelody = (idx % 8 >= 4);
+          this.playTone(this.notes[idx], isMelody);
+          this.step++;
+        };
+
+        tick();
+        this.timer = setInterval(tick, 440);
+      }
+
+      stop(btnElement) {
+        this.isPlaying = false;
+        clearInterval(this.timer);
+        btnElement.classList.remove("active");
+        btnElement.innerHTML = "♪ Play Melody";
+      }
+    }
+
+    const piano = new RomanticPiano();
+    const musicBtn = document.getElementById("music-btn");
+    musicBtn.addEventListener("click", () => piano.toggle(musicBtn));
+
+    // Automatically start the soft melody on the user's very first interaction anywhere on the page
+    const autoStartMusic = () => {
+      if (!piano.isPlaying) {
+        piano.start(musicBtn);
+      }
+      window.removeEventListener("pointerdown", autoStartMusic);
+    };
+    window.addEventListener("pointerdown", autoStartMusic);
+
+
+    /* =========================================================
+       2. FLOATING STARDUST & MINI HEARTS BACKGROUND CANVAS
+       ========================================================= */
+    const canvas = document.getElementById("bg-canvas");
+    const c = canvas.getContext("2d");
+    let width, height;
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    const particles = Array.from({ length: 48 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      size: Math.random() * 4 + 1.5,
+      speedY: Math.random() * 0.45 + 0.15,
+      drift: (Math.random() - 0.5) * 0.3,
+      alpha: Math.random() * 0.5 + 0.15,
+      isHeart: Math.random() > 0.55
+    }));
+
+    function drawMiniHeart(ctx, x, y, size, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(size / 10, size / 10);
+      ctx.beginPath();
+      ctx.moveTo(0, 3);
+      ctx.bezierCurveTo(-5, -2, -10, 2, 0, 10);
+      ctx.bezierCurveTo(10, 2, 5, -2, 0, 3);
+      ctx.fillStyle = `rgba(255, 45, 85, ${alpha})`;
+      ctx.shadowColor = "rgba(255, 30, 66, 0.8)";
+      ctx.shadowBlur = 8;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animateParticles() {
+      c.clearRect(0, 0, width, height);
+      for (const p of particles) {
+        p.y -= p.speedY;
+        p.x += p.drift;
+        if (p.y < -20) {
+          p.y = height + 20;
+          p.x = Math.random() * width;
+        }
+        if (p.isHeart) {
+          drawMiniHeart(c, p.x, p.y, p.size * 1.4, p.alpha);
+        } else {
+          c.beginPath();
+          c.arc(p.x, p.y, p.size * 0.5, 0, Math.PI * 2);
+          c.fillStyle = `rgba(255, 130, 155, ${p.alpha})`;
+          c.fill();
+        }
+      }
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+
+    /* =========================================================
+       3. SMOOTH DUAL-SIDED "I LOVE YOU" HEART BUILDER
+       ========================================================= */
+    const phrases = [
+      { text: "I love you", lang: "English" },
+      { text: "Te amo", lang: "Spanish" },
+      { text: "Je t'aime", lang: "French" },
+      { text: "Ich liebe dich", lang: "German" },
+      { text: "Ti amo", lang: "Italian" },
+      { text: "Eu te amo", lang: "Portuguese" },
+      { text: "사랑해", lang: "Korean" },
+      { text: "愛してる", lang: "Japanese" },
+      { text: "我爱你", lang: "Chinese" },
+      { text: "Я тебя люблю", lang: "Russian" },
+      { text: "أحبك", lang: "Arabic" },
+      { text: "मैं तुमसे प्यार करता हूँ", lang: "Hindi" },
+      { text: "আমি তোমায় ভালোবাসি", lang: "Bengali" },
+      { text: "میں تم سے پیار کرتا ہوں", lang: "Urdu" },
+      { text: "நான் உன்னை காதலிக்கிறேன்", lang: "Tamil" },
+      { text: "నేను నిన్ను ప్రేమిస్తున్నాను", lang: "Telugu" },
+      { text: "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു", lang: "Malayalam" },
+      { text: "मी तुझ्यावर प्रेम करतो", lang: "Marathi" },
+      { text: "હું તને પ્રેમ કરું છું", lang: "Gujarati" },
+      { text: "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ", lang: "Punjabi" },
+      { text: "Seni seviyorum", lang: "Turkish" },
+      { text: "Σ' αγαπώ", lang: "Greek" },
+      { text: "Ik hou van jou", lang: "Dutch" },
+      { text: "Jag älskar dig", lang: "Swedish" },
+      { text: "Jeg elsker deg", lang: "Norwegian" },
+      { text: "Jeg elsker dig", lang: "Danish" },
+      { text: "Minä rakastan sinua", lang: "Finnish" },
+      { text: "Kocham Cię", lang: "Polish" },
+      { text: "Miluji tě", lang: "Czech" },
+      { text: "Szeretlek", lang: "Hungarian" },
+      { text: "Te iubesc", lang: "Romanian" },
+      { text: "Anh yêu em", lang: "Vietnamese" },
+      { text: "ฉันรักเธอ", lang: "Thai" },
+      { text: "Aku cinta kamu", lang: "Indonesian" },
+      { text: "Saya cintakan mu", lang: "Malay" },
+      { text: "Mahal kita", lang: "Tagalog" },
+      { text: "Nakupenda", lang: "Swahili" },
+      { text: "אני אוהב אותך", lang: "Hebrew" },
+      { text: "دوستت دارم", lang: "Persian" },
+      { text: "Aloha wau iā ʻoe", lang: "Hawaiian" },
+      { text: "Tá grá agam duit", lang: "Irish" },
+      { text: "Rwy'n dy garu di", lang: "Welsh" },
+      { text: "Ég elska þig", lang: "Icelandic" },
+      { text: "Ma armastan sind", lang: "Estonian" },
+      { text: "Es tevi mīlu", lang: "Latvian" },
+      { text: "Aš tave myliu", lang: "Lithuanian" },
+      { text: "Volim te", lang: "Croatian" },
+      { text: "Ljubim te", lang: "Slovenian" },
+      { text: "Обичам те", lang: "Bulgarian" },
+      { text: "Я тебе кохаю", lang: "Ukrainian" }
+    ];
+
+    const container = document.getElementById("heart-container");
+    const aura = document.getElementById("heart-aura");
+    const tooltip = document.getElementById("language-tooltip");
+    const replayBtn = document.getElementById("replay-btn");
+
+    // 36-row ultra-smooth parametric heart curve
+    const totalRows = 36;
+    const heartProfile = [];
+    for (let i = 0; i < totalRows; i++) {
+      const v = (i + 0.5) / totalRows;
+      let innerGap = 0;
+      let outerSpan = 0;
+
+      if (v < 0.27) {
+        // Perfectly circular top lobes
+        const t = v / 0.27;
+        const lobeRadius = 180;
+        const centerOffset = 180;
+        const dy = lobeRadius * (1 - t);
+        const dx = Math.sqrt(Math.max(0, lobeRadius * lobeRadius - dy * dy));
+
+        innerGap = Math.max(0, Math.round((centerOffset - dx) * 2));
+        outerSpan = Math.round(centerOffset + dx);
+      } else {
+        // Smooth tapered lower curve
+        const t = (v - 0.27) / 0.73;
+        innerGap = 0;
+        outerSpan = Math.round(360 * Math.pow(Math.cos(t * (Math.PI / 2)), 0.86));
+      }
+
+      const halfWidth = Math.max(12, Math.round(outerSpan - innerGap / 2));
+      heartProfile.push([halfWidth, innerGap, halfWidth]);
+    }
+
+    let animationTimers = [];
+    let phraseCounter = 0;
+
+    function createPhraseElement() {
+      const item = phrases[phraseCounter % phrases.length];
+      phraseCounter++;
+
+      const span = document.createElement("span");
+      span.className = "phrase";
+      span.textContent = item.text;
+
+      if (Math.random() > 0.74) span.classList.add("highlight");
+      if (Math.random() > 0.82) span.style.fontStyle = "italic";
+
+      span.addEventListener("mouseenter", () => {
+        tooltip.textContent = `${item.text} — ${item.lang}`;
+      });
+      span.addEventListener("mouseleave", () => {
+        tooltip.textContent = "Hover over any phrase";
+      });
+
+      return span;
+    }
+
+    function fillHalf(halfElement, targetWidth) {
+      let currentWidth = 0;
+      const createdSpans = [];
+
+      while (currentWidth < targetWidth - 13) {
+        const span = createPhraseElement();
+        halfElement.appendChild(span);
+
+        const w = span.offsetWidth + 5;
+        if (currentWidth + w > targetWidth + 8 && createdSpans.length > 0) {
+          halfElement.removeChild(span);
+          break;
+        }
+        currentWidth += w;
+        createdSpans.push(span);
+      }
+
+      if (createdSpans.length === 0 && targetWidth >= 12) {
+        const shortPhrases = ["사랑해", "Ti amo", "Te amo", "أحبك", "我爱你"];
+        const span = document.createElement("span");
+        span.className = "phrase";
+        span.textContent = shortPhrases[Math.floor(Math.random() * shortPhrases.length)];
+        halfElement.appendChild(span);
+        createdSpans.push(span);
+      }
+
+      return createdSpans;
+    }
+
+    function buildAndAnimateHeart() {
+      animationTimers.forEach(clearTimeout);
+      animationTimers = [];
+      container.innerHTML = "";
+      container.classList.remove("beating");
+      aura.classList.remove("pulsing");
+
+      const dualSteps = [];
+
+      heartProfile.forEach(([leftW, gapW, rightW]) => {
+        const row = document.createElement("div");
+        row.className = "heart-row";
+
+        const leftHalf = document.createElement("div");
+        leftHalf.className = "half left";
+        leftHalf.style.width = `${leftW}px`;
+
+        const centerGap = document.createElement("span");
+        centerGap.className = "center-cleavage";
+        centerGap.style.width = `${gapW}px`;
+
+        const rightHalf = document.createElement("div");
+        rightHalf.className = "half right";
+        rightHalf.style.width = `${rightW}px`;
+
+        row.appendChild(leftHalf);
+        row.appendChild(centerGap);
+        row.appendChild(rightHalf);
+        container.appendChild(row);
+
+        // Both outer edges write inward toward the center simultaneously
+        const leftSpans = fillHalf(leftHalf, leftW);
+        const rightSpans = fillHalf(rightHalf, rightW).reverse();
+
+        const maxStepsInRow = Math.max(leftSpans.length, rightSpans.length);
+        for (let s = 0; s < maxStepsInRow; s++) {
+          const pair = [];
+          if (leftSpans[s]) pair.push(leftSpans[s]);
+          if (rightSpans[s]) pair.push(rightSpans[s]);
+          dualSteps.push(pair);
+        }
+      });
+
+      // Gentle, slow dual-side writing pace (42ms per simultaneous pair)
+      const delayPerStep = 42;
+      dualSteps.forEach((pair, stepIndex) => {
+        const timer = setTimeout(() => {
+          pair.forEach(span => span.classList.add("visible"));
+        }, stepIndex * delayPerStep);
+        animationTimers.push(timer);
+      });
+
+      // Start synchronized heartbeat and ambient aura glow when complete
+      const totalDuration = dualSteps.length * delayPerStep + 700;
+      const beatTimer = setTimeout(() => {
+        container.classList.add("beating");
+        aura.classList.add("pulsing");
+      }, totalDuration);
+      animationTimers.push(beatTimer);
+    }
+
+    // Subtle twinkling light shimmer across the heart
+    setInterval(() => {
+      const visiblePhrases = document.querySelectorAll(".phrase.visible");
+      if (visiblePhrases.length === 0) return;
+      const randomEl = visiblePhrases[Math.floor(Math.random() * visiblePhrases.length)];
+      randomEl.classList.toggle("highlight");
+    }, 170);
+
+    replayBtn.addEventListener("click", buildAndAnimateHeart);
+
+    buildAndAnimateHeart();
+  </script>
+</body>
+</html>

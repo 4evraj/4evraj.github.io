@@ -3,60 +3,752 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#fff1f5">
-<title>A Little Something for You ♡</title>
+<meta name="theme-color" content="#fff4f7">
+<title>For Prakriti, with a little love ♡</title>
 <style>
-:root{--pink:#ff6f9f;--rose:#e94f83;--ink:#573849;--cream:#fff8fa}
+:root{--ink:#59384a;--muted:#967184;--pink:#ed789e;--deep:#c94f7b}
 *{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;color:var(--ink);background:radial-gradient(circle at 15% 15%,#ffe0eb 0,transparent 32%),radial-gradient(circle at 85% 80%,#ffe8d9 0,transparent 30%),linear-gradient(135deg,#fff8fb,#fff0f5 55%,#fff8f0);overflow-x:hidden}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.25;background-image:radial-gradient(#f28eae 1px,transparent 1px);background-size:24px 24px}
-.wrap{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:42px 20px}
-.top{font-size:13px;letter-spacing:2.5px;text-transform:uppercase;color:#c46b8c;font-weight:800;margin-bottom:18px}
-h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(2.6rem,8vw,5rem);line-height:1.05;text-align:center;letter-spacing:-2px;color:#713e55}
-h1 span{color:var(--rose);font-style:italic}
-.sub{margin:17px 0 38px;text-align:center;color:#9b7182;font-size:16px;line-height:1.6;max-width:440px}
-.cards{width:min(850px,100%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.card{position:relative;overflow:hidden;min-height:300px;padding:30px 27px;border:1px solid rgba(255,255,255,.9);border-radius:28px;background:rgba(255,255,255,.68);box-shadow:0 18px 50px rgba(178,94,128,.12);backdrop-filter:blur(14px);display:flex;flex-direction:column;align-items:flex-start;transition:transform .25s,box-shadow .25s}
-.card:hover{transform:translateY(-7px);box-shadow:0 24px 55px rgba(178,94,128,.2)}
-.emoji{width:68px;height:68px;border-radius:22px;display:grid;place-items:center;font-size:34px;background:#ffe2ec;margin-bottom:22px;box-shadow:inset 0 0 0 1px #fff}
-.card:nth-child(2) .emoji{background:#ffe8e3}
-.tag{font-size:11px;letter-spacing:1.7px;text-transform:uppercase;color:#c57b97;font-weight:800;margin-bottom:9px}
-h2{font-family:Georgia,serif;font-size:27px;font-weight:500;color:#704357;margin-bottom:10px}
-.desc{font-size:14px;line-height:1.65;color:#947586;max-width:300px}
-a.open{margin-top:auto;padding-top:24px;text-decoration:none}
-.open span{display:inline-flex;align-items:center;gap:12px;padding:13px 19px;border-radius:999px;background:linear-gradient(135deg,#ff8db2,#ed5f91);color:white;font-size:14px;font-weight:750;box-shadow:0 8px 20px #f3a2bd66;transition:gap .2s}
+html{scroll-behavior:smooth}
+body{min-height:100vh;color:var(--ink);font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;background:radial-gradient(ellipse at 12% 8%,#ffe1eb 0,transparent 34%),radial-gradient(ellipse at 88% 78%,#ffe9df 0,transparent 34%),linear-gradient(135deg,#fff9fb,#fff1f5 52%,#fffaf6);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(#df91ad .8px,transparent .8px);background-size:22px 22px}
+#intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:28px;background:radial-gradient(ellipse at 50% 45%,#ffe3ed 0%,#fff0f5 55%,#fff9fa 100%);transition:opacity .65s ease,visibility .65s ease}
+#intro.hide{opacity:0;visibility:hidden;pointer-events:none}
+.intro-heart{font-size:36px;color:#df6f98;animation:heartbeat 1s ease-in-out infinite}
+.intro-copy{max-width:720px;margin:23px auto 18px;font:clamp(24px,5vw,43px)/1.35 Georgia,serif;color:#70465a;letter-spacing:-.7px}
+.intro-copy em{color:#c94f7b}
+.intro-small{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:#bd8199}
+.loader{width:105px;height:2px;border-radius:8px;background:#f3d6e1;overflow:hidden;margin-top:28px}
+.loader:after{content:"";display:block;height:100%;width:40%;background:#d96b93;border-radius:8px;animation:load 1.5s ease-in-out forwards}
+@keyframes load{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
+@keyframes heartbeat{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+main{position:relative;z-index:1;max-width:1000px;margin:auto;padding:48px 22px 28px;opacity:0;transform:translateY(12px);transition:opacity .8s ease,transform .8s ease}
+main.ready{opacity:1;transform:translateY(0)}
+.hero{text-align:center;padding:25px 0 30px}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;border:1px solid #f1d4df;background:#ffffff91;padding:9px 15px;border-radius:99px;color:#b66b89;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-family:Georgia,serif;font-weight:400;letter-spacing:-2px;font-size:clamp(3rem,8vw,5.8rem);line-height:1.04;margin:25px 0 15px;color:#70465a}
+h1 em{font-weight:400;color:var(--deep)}
+.lead{max-width:580px;margin:0 auto;color:var(--muted);font-size:16px;line-height:1.85}
+.note{position:relative;max-width:690px;margin:12px auto 42px;padding:30px 35px 27px;background:rgba(255,255,255,.72);border:1px solid #fff;outline:1px solid #f4dce5;border-radius:25px;box-shadow:0 20px 65px #a75e7d16;backdrop-filter:blur(12px);text-align:center}
+.note:before{content:"“";position:absolute;top:-24px;left:22px;font-family:Georgia,serif;font-size:85px;color:#f2b5ca;line-height:1}
+.note p{font-family:Georgia,serif;font-size:clamp(18px,3vw,23px);line-height:1.75;color:#795166}
+.note .signature{display:block;margin-top:17px;font:italic 15px Georgia,serif;color:#c16d8e}
+.note small{display:block;margin-top:17px;color:#bd91a3;font-size:11px;letter-spacing:1.1px;text-transform:uppercase}
+.section-head{text-align:center;margin-bottom:20px}
+.section-head h2{font:400 29px Georgia,serif;color:#754b60}
+.section-head p{font-size:13px;color:#a48796;margin-top:7px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:265px;padding:26px;border-radius:25px;background:#ffffffa8;border:1px solid #fff;box-shadow:0 15px 45px #a75e7d12;transition:transform .25s,box-shadow .25s;overflow:hidden}
+.card:hover{transform:translateY(-5px);box-shadow:0 22px 50px #a75e7d20}
+.card:after{content:"";position:absolute;width:170px;height:170px;border-radius:50%;right:-75px;top:-80px;background:#ffe2ec;opacity:.6}
+.icon{position:relative;z-index:1;width:58px;height:58px;display:grid;place-items:center;border-radius:19px;background:#ffe5ed;font-size:29px;margin-bottom:18px}
+.card:nth-child(2) .icon{background:#ffebe5}
+.kicker{font-size:10px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;color:#c17b96;margin-bottom:8px}
+h3{font:400 25px Georgia,serif;color:#70465a;margin-bottom:9px}
+.desc{font-size:13px;line-height:1.7;color:#987b8a;max-width:310px}
+a.open{margin-top:auto;padding-top:20px;text-decoration:none}
+.open span{display:inline-flex;align-items:center;gap:12px;border-radius:99px;padding:12px 17px;background:linear-gradient(135deg,#f38eae,#d95e89);color:white;font-size:13px;font-weight:750;box-shadow:0 7px 18px #e88aaa4a;transition:gap .2s}
 .open:hover span{gap:18px}
-.footer{margin-top:34px;font-size:12px;color:#bf91a4;letter-spacing:.5px}
-.float{position:fixed;z-index:0;animation:drift 9s ease-in-out infinite;opacity:.5;pointer-events:none}
-.f1{top:12%;left:8%;font-size:27px}.f2{right:9%;top:19%;font-size:22px;animation-delay:-3s}.f3{bottom:12%;left:13%;font-size:20px;animation-delay:-5s}.f4{bottom:18%;right:12%;font-size:30px;animation-delay:-1s}
-@keyframes drift{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-17px) rotate(9deg)}}
-@media(max-width:620px){.wrap{padding:38px 17px}.cards{grid-template-columns:1fr;max-width:430px}.card{min-height:270px;padding:25px}.sub{margin-bottom:28px}.f1{left:4%}.f2{right:4%}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.footer{text-align:center;margin:35px 0 5px;color:#bc91a3;font:italic 14px Georgia,serif}
+.floating{position:fixed;z-index:0;pointer-events:none;color:#e98eae;opacity:.5;animation:float 8s ease-in-out infinite}
+.f1{top:13%;left:7%;font-size:25px}.f2{top:20%;right:8%;font-size:18px;animation-delay:-2s}.f3{bottom:12%;left:10%;font-size:20px;animation-delay:-4s}.f4{bottom:17%;right:11%;font-size:28px;animation-delay:-1s}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-17px) rotate(8deg)}}
+
+
+/* Interactive mini concert game */
+.voice-card{max-width:850px;margin:0 auto 48px;padding:10px;border-radius:29px;background:linear-gradient(135deg,#f4c8d9,#fff9fb,#e9d5ed);box-shadow:0 18px 48px #a75e7d18}
+.voice-stage{position:relative;overflow:hidden;text-align:center;padding:35px 24px 27px;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#744e70 0%,#392d4d 45%,#28283f 100%);color:#fff}
+.voice-stage:before,.voice-stage:after{content:"";position:absolute;top:-100px;width:180px;height:330px;opacity:.16;filter:blur(16px);background:#ffc3dc;transform:rotate(30deg);pointer-events:none}
+.voice-stage:before{left:12%}.voice-stage:after{right:12%;background:#d9c2ff;transform:rotate(-30deg)}
+.stage-lights{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 20% 15%,#ffb6d51a 0 3px,transparent 4px),radial-gradient(circle at 80% 20%,#e5c6ff22 0 3px,transparent 4px),radial-gradient(circle at 70% 65%,#ffb6d51a 0 2px,transparent 3px)}
+.voice-stage>*{position:relative;z-index:1}
+.voice-icon{width:68px;height:68px;margin:0 auto 14px;border-radius:23px;background:#ffffff18;border:1px solid #ffffff30;display:grid;place-items:center;font-size:31px;box-shadow:0 0 35px #f7b9d833}
+.voice-stage .kicker{color:#f3b9d0}
+.voice-title{font:400 clamp(27px,4vw,36px) Georgia,serif;color:#fff;margin-bottom:10px}
+.voice-copy{max-width:520px;margin:0 auto;color:#e7d9e5;font-size:14px;line-height:1.75}
+.equalizer{height:48px;display:flex;align-items:center;justify-content:center;gap:5px;margin:19px auto 22px}
+.equalizer i{display:block;width:5px;height:12px;border-radius:9px;background:linear-gradient(#ffd0e2,#e78bb5);opacity:.9;animation:equalize .8s ease-in-out infinite alternate}
+.equalizer i:nth-child(3n){animation-delay:-.5s}.equalizer i:nth-child(3n+1){animation-delay:-.2s}.equalizer i:nth-child(4n){animation-delay:-.7s}
+@keyframes equalize{from{height:8px}to{height:40px}}
+.voice-prompt{font-size:13px;color:#f4dce8;margin-bottom:12px}
+.mood-buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+.mood-buttons button,.encore-button,.applause-button{border:1px solid #ffffff48;border-radius:99px;padding:11px 15px;background:#ffffff16;color:#fff;font-size:12px;font-weight:700;cursor:pointer;transition:background .2s,transform .2s}
+.mood-buttons button:hover,.mood-buttons button.active{background:#e88bb5;color:#35283f;transform:translateY(-2px)}
+.voice-reveal{max-width:540px;min-height:82px;margin:12px auto;padding:17px 18px;border-radius:16px;background:#ffffff12;border:1px solid #ffffff24;display:flex;align-items:center;justify-content:center;font:italic 18px/1.5 Georgia,serif;color:#ffe3ef}
+.stage-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+.encore-button,.applause-button{padding:12px 18px}
+.encore-button{background:linear-gradient(135deg,#f3a2c2,#d46d9c);border:0;box-shadow:0 8px 22px #e88bb544}
+.applause-button{background:#ffffff20}
+.encore-button:hover,.applause-button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.scoreboard{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-top:18px;font-size:12px;color:#f4dce8}
+#applause-count{font-weight:800;color:#ffd3e4}
+.voice-footnote{margin-top:18px;font:italic 13px Georgia,serif;color:#d8c4d4}
+.voice-stage.celebrate .voice-icon{animation:micBounce .45s ease}
+@keyframes micBounce{0%,100%{transform:scale(1)}50%{transform:scale(1.2) rotate(-8deg)}}
+@media(max-width:650px){.voice-stage{padding:29px 16px 24px}.mood-buttons button{font-size:11px;padding:10px 12px}}
+
+/* Her voice — personal audio player */
+.voice-album{max-width:850px;margin:0 auto 48px;padding:26px;border-radius:27px;background:linear-gradient(145deg,#fffdfd,#fff0f5 60%,#f9edf8);border:1px solid #fff;box-shadow:0 16px 45px #a75e7d16}
+.album-top{display:flex;align-items:center;gap:17px;margin-bottom:20px}
+.album-art{width:76px;height:76px;flex:0 0 76px;border-radius:22px;display:grid;place-items:center;background:linear-gradient(145deg,#f3b4cb,#d98bb4 55%,#b99bcf);color:#fff;font-size:32px;box-shadow:0 9px 22px #d98bb455}
+.album-heading h2{font:400 26px Georgia,serif;color:#754b60}
+.album-heading p{font-size:12px;color:#a48796;margin-top:6px;line-height:1.5}
+.track-list{display:grid;gap:9px}
+.track-row{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid #f3dce5;border-radius:16px;background:#ffffffb8;cursor:pointer;text-align:left;color:#795166;transition:.2s}
+.track-row:hover,.track-row.active{background:#ffe8f0;border-color:#e9aec4;transform:translateY(-1px)}
+.track-number{width:32px;height:32px;display:grid;place-items:center;border-radius:11px;background:#f9dce7;color:#bd6c8d;font-size:12px;font-weight:800;flex:0 0 32px}
+.track-meta{flex:1;min-width:0}
+.track-meta b{display:block;font-size:13px}
+.track-meta small{display:block;font-size:11px;color:#a48796;margin-top:3px}
+.track-play{font-size:17px;color:#ce6e93}
+.player-controls{margin-top:18px;padding:17px;border-radius:18px;background:#fff9fb;border:1px solid #f4dce5}
+.now-playing{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#8d6378;margin-bottom:13px}
+.now-playing strong{font-weight:750}
+.seekbar{width:100%;accent-color:#d96b93;cursor:pointer}
+.player-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.player-button{border:0;border-radius:99px;padding:11px 20px;background:linear-gradient(135deg,#f38eae,#d95e89);color:#fff;font-weight:750;font-size:13px;cursor:pointer;box-shadow:0 7px 18px #e88aaa4a}
+.time-label{font-size:11px;color:#a48796;font-variant-numeric:tabular-nums}
+.album-note{text-align:center;margin-top:15px;font:italic 13px Georgia,serif;color:#ad8195}
+@media(max-width:600px){.voice-album{padding:19px}.album-heading h2{font-size:23px}.album-art{width:64px;height:64px;flex-basis:64px}}
+
+
+/* Polished nine-track voice player */
+.voice-album{max-width:880px;margin:0 auto 52px;padding:clamp(18px,3.5vw,30px);border-radius:30px;background:linear-gradient(145deg,#fffdfd 0%,#fff3f7 52%,#f7effa 100%);border:1px solid #fff;box-shadow:0 22px 60px #9d5c7b18;overflow:hidden}
+.album-top{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.album-art-wrap{position:relative;flex:0 0 74px}
+.album-art{width:74px;height:74px;border-radius:23px;display:grid;place-items:center;background:linear-gradient(145deg,#f5bfd2,#d98bb4 55%,#a88dc5);color:#fff;font-size:34px;box-shadow:0 12px 25px #d98bb455}
+.album-sparkle{position:absolute;right:-7px;top:-8px;color:#d48aa9;font-size:19px}
+.album-heading{flex:1;min-width:0}
+.album-heading h2{font:400 clamp(23px,4vw,29px) Georgia,serif;color:#754b60;margin:4px 0}
+.album-heading p{font-size:12px;color:#a48796;line-height:1.5}
+.album-count{font:400 23px Georgia,serif;color:#c47e9d;text-align:center;line-height:1}
+.album-count small{font:800 8px Arial,sans-serif;letter-spacing:1.5px}
+.player-main{padding:23px 22px 17px;border-radius:23px;background:linear-gradient(135deg,#fff 0%,#fff8fb 100%);border:1px solid #f2dce5;box-shadow:0 10px 28px #a75e7d0b;text-align:center}
+.now-playing-label{font-size:9px;font-weight:850;letter-spacing:2px;color:#c18aa0}
+.now-playing-title{font:400 clamp(21px,4vw,27px) Georgia,serif;color:#754b60;margin-top:7px}
+.now-playing-sub{font-size:11px;color:#ad8b9b;margin-top:5px}
+.visualizer{height:48px;display:flex;align-items:center;justify-content:center;gap:4px;margin:10px auto 7px;max-width:360px}
+.visualizer i{display:block;width:4px;height:8px;border-radius:9px;background:linear-gradient(#e5a2ba,#bf83b1);opacity:.65;transform-origin:center}
+.voice-album.is-playing .visualizer i{animation:voice-wave .72s ease-in-out infinite alternate}
+.visualizer i:nth-child(3n){animation-delay:.18s}.visualizer i:nth-child(4n){animation-delay:.32s}.visualizer i:nth-child(5n){animation-delay:.1s}
+@keyframes voice-wave{from{height:6px;opacity:.45}to{height:34px;opacity:1}}
+.seek-wrap{max-width:560px;margin:0 auto}
+.seekbar{width:100%;height:5px;accent-color:#d96b93;cursor:pointer}
+.player-times{display:flex;justify-content:space-between;font-size:10px;color:#aa8a99;font-variant-numeric:tabular-nums;margin-top:4px}
+.transport{display:flex;align-items:center;justify-content:center;gap:clamp(12px,4vw,25px);margin:12px 0 10px}
+.transport-icon{border:0;background:transparent;color:#a66f89;font-size:20px;padding:7px;cursor:pointer;transition:.2s}
+.transport-icon:hover{color:#d35f8a;transform:scale(1.12)}
+.transport-icon.selected{color:#d35f8a}
+.player-button{width:52px;height:52px;border:0;border-radius:50%;background:linear-gradient(145deg,#f18daf,#cf5e8a);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 9px 22px #e88aaa55;transition:.2s}
+.player-button:hover{transform:scale(1.07);box-shadow:0 12px 25px #e88aaa70}
+.volume-row{display:flex;align-items:center;justify-content:center;gap:10px;color:#c18aa0;font-size:13px;max-width:190px;margin:0 auto}
+.volume-row input{width:100%;accent-color:#d96b93;height:4px}
+.playlist-heading{display:flex;align-items:center;justify-content:space-between;margin:22px 3px 10px}
+.playlist-heading span{font-size:10px;font-weight:850;letter-spacing:1.8px;color:#92667c}
+.playlist-heading small{font-size:10px;color:#b596a5}
+.track-list{display:grid;gap:7px;max-height:330px;overflow:auto;padding:1px 3px 3px;scrollbar-width:thin;scrollbar-color:#e7bfd0 transparent}
+.track-row{width:100%;display:flex;align-items:center;gap:11px;padding:10px 12px;border:1px solid transparent;border-radius:15px;background:#ffffffa8;cursor:pointer;text-align:left;color:#795166;transition:background .2s,border .2s,transform .2s}
+.track-row:hover,.track-row.active{background:#ffeaf1;border-color:#efc8d8}
+.track-row.active{box-shadow:inset 3px 0 #d77b9c}
+.track-number{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:#f9e1e9;color:#bd6c8d;font-size:10px;font-weight:850;flex:0 0 30px}
+.track-meta{flex:1;min-width:0}
+.track-meta b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track-meta small{display:block;font-size:10px;color:#a48796;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track-duration{font-size:10px;color:#b08b9e;font-variant-numeric:tabular-nums}
+.track-play{font-size:13px;color:#ce6e93;width:17px;text-align:center}
+.album-note{text-align:center;margin-top:17px;font:italic 13px Georgia,serif;color:#ad8195}
+@media(max-width:560px){.voice-album{padding:16px;border-radius:23px}.album-art-wrap,.album-art{width:61px;height:61px;flex-basis:61px}.album-art{font-size:28px;border-radius:19px}.player-main{padding:18px 13px 15px}.transport{gap:12px}.track-row{padding:9px 9px;gap:8px}}
+
+/* Scrapbook gallery + little love notes */
+.scrapbook{max-width:850px;margin:0 auto 48px}
+.scrapbook-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;align-items:start}
+.polaroid{background:#fffdfb;padding:11px 11px 16px;border-radius:4px;box-shadow:0 9px 25px #88516a20;transform:rotate(-2deg);transition:transform .25s;position:relative}
+.polaroid:nth-child(2){transform:rotate(2.5deg);margin-top:22px}
+.polaroid:nth-child(3){transform:rotate(-1deg);margin-top:5px}
+.polaroid:hover{transform:rotate(0) translateY(-5px)}
+.photo-slot{height:190px;border-radius:2px;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;background:linear-gradient(145deg,#f8dce7,#fff0e6 55%,#f4dce8);color:#a96f86}
+.photo-slot:before,.photo-slot:after{content:"";position:absolute;border-radius:50%;background:#ffffff55}
+.photo-slot:before{width:130px;height:130px;top:-35px;right:-25px}
+.photo-slot:after{width:100px;height:100px;bottom:-35px;left:-20px}
+.photo-slot .slot-content{position:relative;z-index:1;padding:12px;font:italic 15px Georgia,serif}
+.photo-slot .slot-content b{display:block;font-size:28px;margin-bottom:7px}
+.photo-slot.aesthetic-one{background:linear-gradient(145deg,#f7d7e3,#fff0dc 60%,#eecbd9)}
+.photo-slot.aesthetic-two{background:linear-gradient(145deg,#fce9df,#f4dce9 55%,#e8d9f2)}
+.photo-slot.aesthetic-three{background:linear-gradient(145deg,#f8e4d6,#f6d9e6 55%,#f7e8ed)}
+.caption-hand{font:italic 14px Georgia,serif;text-align:center;color:#8e6276;padding-top:12px}
+.tape{position:absolute;z-index:2;width:62px;height:18px;top:-7px;left:calc(50% - 31px);background:#f4c8d7b8;transform:rotate(-5deg)}
+.love-notes{max-width:850px;margin:0 auto 48px}
+.compliment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.compliment{padding:20px 18px;border:1px solid #f3dce5;border-radius:17px;background:#fff9fbbd;box-shadow:0 8px 22px #a75e7d0d;font:italic 17px/1.55 Georgia,serif;color:#80556b;min-height:105px;display:flex;align-items:center;justify-content:center;text-align:center}
+.compliment:nth-child(2n){background:#fff8f0c9}
+.pickup{max-width:690px;margin:0 auto 30px;text-align:center;padding:27px 24px;border-radius:24px;background:linear-gradient(135deg,#fff9fb,#fff0f5);border:1px dashed #eab8cb;box-shadow:0 12px 35px #a75e7d10}
+.pickup .line{transition:opacity .16s ease;min-height:66px;display:flex;align-items:center;justify-content:center;font:italic 21px/1.5 Georgia,serif;color:#795166}
+.pickup button{margin-top:14px;border:0;border-radius:99px;padding:12px 19px;background:linear-gradient(135deg,#f38eae,#d95e89);color:white;font-weight:750;font-size:13px;cursor:pointer;box-shadow:0 7px 18px #e88aaa4a}
+.pickup button:hover{filter:brightness(1.04);transform:translateY(-1px)}
+@media(max-width:650px){.scrapbook-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.photo-slot{height:150px}.compliment-grid{grid-template-columns:1fr}.polaroid:nth-child(3){grid-column:1/-1;width:72%;justify-self:center}}
+
+@media(max-width:650px){main{padding:28px 16px 22px}.hero{padding-top:24px}.note{padding:27px 22px;margin-bottom:34px}.cards{grid-template-columns:1fr}.card{min-height:245px}.f1{left:3%}.f2{right:3%}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Closing note */
+.closing-love-note{max-width:760px;margin:44px auto 34px;padding:34px 24px;text-align:center;position:relative;border-radius:26px;background:linear-gradient(145deg,#fff8fb,#fff0f5 55%,#f8f0fb);border:1px solid #f6e1e9;box-shadow:0 16px 40px #a75e7d12;overflow:hidden}
+.closing-love-note:before,.closing-love-note:after{content:"♡";position:absolute;color:#e8b4c8;font-size:30px;opacity:.65}
+.closing-love-note:before{left:18px;top:14px;transform:rotate(-18deg)}
+.closing-love-note:after{right:20px;bottom:12px;transform:rotate(15deg)}
+.closing-love-note .closing-kicker{font-size:9px;letter-spacing:2px;font-weight:800;color:#c18aa0;margin-bottom:12px}
+.closing-love-note h2{font:400 clamp(25px,5vw,36px)/1.25 Georgia,serif;color:#80516a;margin:0 auto 12px;max-width:620px}
+.closing-love-note p{font:italic 14px/1.7 Georgia,serif;color:#a77c91;margin:0}
+.closing-love-note .closing-heart{display:inline-block;margin-top:15px;color:#d77b9c;font-size:20px;animation:closing-pulse 1.5s ease-in-out infinite}
+@keyframes closing-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+
+
+/* Tunnu Aunty funny sticker wall */
+.tunnu-section{max-width:1050px;margin:38px auto 48px;padding:0 18px}
+.tunnu-board{position:relative;padding:26px 22px 24px;border-radius:27px;background:linear-gradient(145deg,#fff8fb,#fff0f5 58%,#f8f0ff);border:1px solid #f5dce7;box-shadow:0 18px 44px #a75e7d12;overflow:hidden}
+.tunnu-board:before{content:"✦  ♡  ✦  ♡  ✦";position:absolute;right:18px;top:15px;color:#e4a8bf;font-size:15px;letter-spacing:8px;opacity:.7}
+.tunnu-head{text-align:center;margin:0 auto 22px;max-width:650px}
+.tunnu-head .kicker{color:#c17e9b}
+.tunnu-head h2{font:400 clamp(25px,5vw,34px) Georgia,serif;color:#80516a;margin:8px 0}
+.tunnu-head p{font-size:12px;color:#a48796}
+.tunnu-sticker-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.tunnu-sticker{position:relative;padding:8px 8px 13px;background:#fff;border:1px solid #f3dce6;border-radius:17px;box-shadow:0 8px 20px #9d5c7b15;transform:rotate(var(--tilt,0deg));transition:transform .22s ease,box-shadow .22s ease}
+.tunnu-sticker:nth-child(3n+1){--tilt:-2deg}.tunnu-sticker:nth-child(3n+2){--tilt:1.7deg}.tunnu-sticker:nth-child(3n){--tilt:-.8deg}
+.tunnu-sticker:hover{transform:translateY(-5px) rotate(0deg) scale(1.025);box-shadow:0 14px 26px #9d5c7b24;z-index:2}
+.tunnu-sticker img{display:block;width:100%;height:205px;object-fit:contain;border-radius:11px;background:#f8f1f4}
+.tunnu-sticker figcaption{padding:10px 3px 0;text-align:center;font:italic 13px Georgia,serif;color:#875b71;line-height:1.35}
+.tunnu-sticker .sticker-tape{position:absolute;width:48px;height:13px;top:-6px;left:calc(50% - 24px);background:#f5cbd9b8;transform:rotate(-5deg);z-index:1;border-radius:3px}
+.tunnu-foot{text-align:center;margin:18px 0 0;color:#b07d94;font-size:11px}
+@media(max-width:760px){.tunnu-sticker-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tunnu-sticker img{height:190px}}
+@media(max-width:390px){.tunnu-board{padding:23px 12px}.tunnu-sticker-grid{gap:10px}.tunnu-sticker{padding:6px 6px 10px}.tunnu-sticker img{height:155px}.tunnu-sticker figcaption{font-size:12px}}
+
+
+/* Prakriti photo compliments gallery */
+.prakriti-photo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px;margin-top:22px}
+.prakriti-photo-card{background:#fff;padding:9px 9px 15px;border:1px solid #f1dce5;border-radius:14px;box-shadow:0 10px 25px #a75e7d14;transform:rotate(var(--tilt,0deg));transition:transform .25s ease,box-shadow .25s ease;position:relative}
+.prakriti-photo-card:nth-child(odd){--tilt:-1.8deg}.prakriti-photo-card:nth-child(even){--tilt:1.6deg}
+.prakriti-photo-card:hover{transform:translateY(-6px) rotate(0deg) scale(1.025);box-shadow:0 17px 32px #a75e7d24;z-index:2}
+.prakriti-photo-card img{display:block;width:100%;height:255px;object-fit:cover;border-radius:8px;background:#f8edf2}
+.prakriti-photo-card .photo-caption{padding:13px 5px 2px;text-align:center;font:italic 14px/1.4 Georgia,serif;color:#875b71}
+.prakriti-photo-card .photo-heart{position:absolute;right:15px;top:13px;color:#fff;text-shadow:0 2px 7px #57374c99;font-size:20px}
+@media(max-width:760px){.prakriti-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.prakriti-photo-card img{height:225px}}
+@media(max-width:390px){.prakriti-photo-card{padding:7px 7px 12px}.prakriti-photo-card img{height:190px}.prakriti-photo-card .photo-caption{font-size:12px}}
+
+
+/* Local-preview fallback: never leave the page hidden if a WebView blocks a script */
+main{opacity:1!important;transform:none!important}
+
+
+#intro{animation:intro-auto-hide .7s ease 1.6s forwards}
+@keyframes intro-auto-hide{to{opacity:0;visibility:hidden;pointer-events:none}}
+
+
+/* Little moments & poetry video keepsakes */
+.poetry-section{max-width:900px;margin:8px auto 50px;padding:0 4px}
+.poetry-intro{text-align:center;margin:0 auto 22px;max-width:650px}
+.poetry-intro .kicker{color:#c17b96}
+.poetry-intro h2{font:400 clamp(28px,5vw,38px) Georgia,serif;color:#754b60;margin:8px 0}
+.poetry-intro p{font-size:13px;line-height:1.7;color:#a48796}
+.poetry-list{display:grid;gap:20px}
+.poetry-card{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;align-items:center;padding:17px;border-radius:24px;background:#ffffffb8;border:1px solid #f4dce6;box-shadow:0 14px 38px #a75e7d12}
+.poetry-card:nth-child(even){background:linear-gradient(120deg,#fffafc,#fff1f5)}
+.poetry-video-wrap{overflow:hidden;border-radius:17px;background:#2d2430;box-shadow:0 8px 22px #68445a22}
+.poetry-video{display:block;width:100%;max-height:390px;aspect-ratio:9/16;object-fit:cover;background:#2d2430}
+.poetry-copy{padding:8px 12px}
+.poetry-number{font-size:9px;font-weight:850;letter-spacing:2px;text-transform:uppercase;color:#c17b96}
+.poetry-copy h3{font:400 clamp(22px,3vw,28px)/1.25 Georgia,serif;margin:9px 0 15px;color:#754b60}
+.poetry-lines{font:italic clamp(15px,2vw,17px)/1.85 Georgia,serif;color:#876077}
+.poetry-lines span{display:block}
+.poetry-heart{margin-top:14px;color:#d77b9c;font-size:18px}
+@media(max-width:650px){.poetry-section{padding:0}.poetry-card{grid-template-columns:1fr;gap:14px;padding:12px;border-radius:20px}.poetry-video{max-height:430px;aspect-ratio:9/16;object-fit:contain}.poetry-copy{padding:5px 8px 10px}.poetry-copy h3{margin-bottom:10px}.poetry-lines{font-size:15px;line-height:1.75}}
+
 </style>
 </head>
 <body>
-<div class="float f1">♡</div><div class="float f2">✦</div><div class="float f3">♡</div><div class="float f4">✿</div>
-<main class="wrap">
-  <div class="top">made with a little extra love</div>
-  <h1>FOR <span>TUNNU AUNTY</span><br>, with a little love ♡♡</h1>
-  <p class="sub">Two tiny corners of the internet, made to bring a smile to your face. Pick whichever one your heart says. ✨</p>
-  <section class="cards" aria-label="Choose a website">
-    <article class="card">
-      <div class="emoji">💌</div>
-      <div class="tag">A sweet little question</div>
-      <h2>One question for you</h2>
-      <p class="desc">A cute date invitation with a playful little surprise. There's only one way to find out…</p>
-      <a class="open" href="date-invite/index.html"><span>Open the invitation <b>↗</b></span></a>
-    </article>
-    <article class="card">
-      <div class="emoji">💗</div>
-      <div class="tag">A heart full of words</div>
-      <h2>Love in every language</h2>
-      <p class="desc">A glowing heart made from love in languages around the world, with a soft melody.</p>
-      <a class="open" href="love-heart/index.html"><span>Open the love heart <b>↗</b></span></a>
-    </article>
+<div id="intro" aria-label="Loading">
+  <div class="intro-heart">♡</div>
+  <p class="intro-copy">Dating me is scary because one random day, I might just <em>code an entire website</em> to remind you how special you are.</p>
+  <div class="intro-small">just for you, Prakriti ✦</div>
+  <div class="loader"></div>
+</div>
+<div class="floating f1">♡</div><div class="floating f2">✦</div><div class="floating f3">♡</div><div class="floating f4">✿</div>
+<main id="content">
+  <header class="hero">
+    <div class="eyebrow">a little corner of the internet · just for you</div>
+    <h1>Hey, <em>Tunnu Aunty.</em><br>This is for you ♡</h1>
+    <p class="lead">I wanted to make you something a little different — not grand or complicated, just a small reminder that you deserve to feel appreciated.</p>
+  </header>
+  <section class="note" aria-label="A little note for Prakriti">
+    <p>Some people don't even realise how lovely their presence is. They make an ordinary moment feel softer, a random day feel brighter, and a simple smile feel worth remembering.</p>
+    <p>And you, Prakriti, have a way of being that kind of person. I hope you never forget how special you are — not just to someone, but simply as yourself.</p>
+    <span class="signature">A little note, from someone who wanted you to smile ♡</span>
+    <small>no occasion needed to make someone feel special</small>
   </section>
-  <div class="footer">♡ just for you · tap a card to begin ♡</div>
+  <section class="scrapbook">
+    <div class="section-head">
+      <h2>A few things I adore about you ♡</h2>
+      <p>Four little reminders that you are lovely in your own way.</p>
+    </div>
+    <div class="prakriti-photo-grid">
+      <article class="prakriti-photo-card">
+        <span class="photo-heart">♡</span>
+        <img src="assets/prakriti-photos/prakriti-photo-01.jpeg" alt="Prakriti smiling in a yellow outfit">
+        <div class="photo-caption">That smile could make an ordinary day feel special.</div>
+      </article>
+      <article class="prakriti-photo-card">
+        <span class="photo-heart">♡</span>
+        <img src="assets/prakriti-photos/prakriti-photo-02.jpeg" alt="Prakriti posing playfully">
+        <div class="photo-caption">Even your little silly moments are worth remembering.</div>
+      </article>
+      <article class="prakriti-photo-card">
+        <span class="photo-heart">♡</span>
+        <img src="assets/prakriti-photos/prakriti-photo-03.jpeg" alt="A school memory with Prakriti">
+        <div class="photo-caption">You make memories look a little more beautiful.</div>
+      </article>
+      <article class="prakriti-photo-card">
+        <span class="photo-heart">♡</span>
+        <img src="assets/prakriti-photos/prakriti-photo-04.jpeg" alt="Prakriti smiling in a traditional outfit">
+        <div class="photo-caption">Some kind of pretty just stays in your mind.</div>
+      </article>
+    </div>
+  </section>
+
+<section class="scrapbook">
+    <div class="section-head">
+      <h2>A few little things worth keeping ♡</h2>
+      <p>A tiny scrapbook, with room for your favourite memories.</p>
+    </div>
+    <div class="scrapbook-grid">
+      <article class="polaroid">
+        <span class="tape"></span>
+        <div class="photo-slot"><div class="slot-content"><b>📷</b>Prakriti's photo goes here</div></div>
+        <div class="caption-hand">the prettiest kind of distraction ♡</div>
+      </article>
+      <article class="polaroid">
+        <span class="tape"></span>
+        <div class="photo-slot aesthetic-one"><div class="slot-content"><b>🌷</b>soft days &amp; pretty things</div></div>
+        <div class="caption-hand">a little softness for your day</div>
+      </article>
+      <article class="polaroid">
+        <span class="tape"></span>
+        <div class="photo-slot aesthetic-two"><div class="slot-content"><b>✨</b>made of little wonders</div></div>
+        <div class="caption-hand">some things just feel magical</div>
+      </article>
+    </div>
+    <p style="text-align:center;font-size:12px;color:#ad8798;margin-top:16px">Your personal photos can be added to the first frame whenever you share them.</p>
+  </section>
+
+  <section class="love-notes">
+    <div class="section-head">
+      <h2>Things you should hear more often 🌷</h2>
+      <p>Little reminders, because compliments should never need a special occasion.</p>
+    </div>
+    <div class="compliment-grid">
+      <div class="compliment">“You don't need perfect lighting. You are the aesthetic.”</div>
+      <div class="compliment">“You make ordinary moments feel a little more beautiful.”</div>
+      <div class="compliment">“Your smile deserves its own appreciation post.”</div>
+      <div class="compliment">“The world could use a little more of your kind of magic.”</div>
+    </div>
+  </section>
+
+
+
+
+  <section class="tunnu-section" aria-label="Tunnu Aunty being Tunnu Aunty">
+    <div class="tunnu-board">
+      <div class="tunnu-head">
+        <div class="kicker">THE LEGENDARY MOMENTS ✦</div>
+        <h2>Tunnu Aunty Being Tunnu Aunty 🤡</h2>
+        <p>Some moments are too iconic to stay in the gallery.</p>
+      </div>
+      <div class="tunnu-sticker-grid">
+        <figure class="tunnu-sticker"><span class="sticker-tape"></span><img src="assets/tunnu-aunty/01-has-mat.jpeg" alt="Tunnu Aunty saying has mat"><figcaption>Certified drama queen 😠</figcaption></figure>
+        <figure class="tunnu-sticker"><span class="sticker-tape"></span><img src="assets/tunnu-aunty/02-andhi-hai-kya.jpeg" alt="Tunnu Aunty funny reaction"><figcaption>When the obvious needs explaining 👀</figcaption></figure>
+        <figure class="tunnu-sticker"><span class="sticker-tape"></span><img src="assets/tunnu-aunty/03-ahhhhh.jpeg" alt="Tunnu Aunty shouting dramatically"><figcaption>Volume: unnecessarily 100% 📢</figcaption></figure>
+        <figure class="tunnu-sticker"><span class="sticker-tape"></span><img src="assets/tunnu-aunty/04-maine-kuch-nahi-kiya.jpeg" alt="Tunnu Aunty innocent expression"><figcaption>Innocent until proven otherwise 😭</figcaption></figure>
+        <figure class="tunnu-sticker"><span class="sticker-tape"></span><img src="assets/tunnu-aunty/05-ubla-hua-anda.jpeg" alt="Tunnu Aunty singing into a microphone"><figcaption>Today's special: boiled egg performance 🎤</figcaption></figure>
+        <figure class="tunnu-sticker"><span class="sticker-tape"></span><img src="assets/tunnu-aunty/06-kya-tea-btai.jpeg" alt="Tunnu Aunty explaining something"><figcaption>Breaking news, exclusive tea ☕</figcaption></figure>
+        <figure class="tunnu-sticker"><span class="sticker-tape"></span><img src="assets/tunnu-aunty/07-bhas-ki-aakh.jpeg" alt="Tunnu Aunty holding a microphone"><figcaption>That look says everything 👁️</figcaption></figure>
+        <figure class="tunnu-sticker"><span class="sticker-tape"></span><img src="assets/tunnu-aunty/08-padhi-likhio-kro.jpeg" alt="Tunnu Aunty smiling in school uniform"><figcaption>Life advice, whether requested or not 📚</figcaption></figure>
+      </div>
+      <p class="tunnu-foot">All rights reserved to Tunnu Aunty's legendary expressions ♡</p>
+    </div>
+  </section>
+
+  <section class="voice-album" aria-label="Prakriti's song collection">
+    <div class="album-top">
+      <div class="album-art-wrap">
+        <div class="album-art" id="album-art">♫</div>
+        <span class="album-sparkle">✦</span>
+      </div>
+      <div class="album-heading">
+        <div class="kicker">A LITTLE PRIVATE CONCERT</div>
+        <h2>Her voice, on repeat ♡</h2>
+        <p>Nine little recordings. One voice worth keeping close.</p>
+      </div>
+      <span class="album-count">09<br><small>TRACKS</small></span>
+    </div>
+
+    <div class="player-main">
+      <div class="now-playing-label">NOW PLAYING</div>
+      <div class="now-playing-title" id="track-title">A little melody · 01</div>
+      <div class="now-playing-sub" id="play-status">Choose a song and let it play ♡</div>
+      <div class="visualizer" id="song-visualizer" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <div class="seek-wrap">
+        <input class="seekbar" id="song-progress" type="range" min="0" max="100" value="0" aria-label="Song progress">
+        <div class="player-times"><span id="song-current-time">0:00</span><span id="song-time">0:00</span></div>
+      </div>
+      <div class="transport">
+        <button class="transport-icon" id="song-shuffle" type="button" aria-label="Shuffle" title="Shuffle">⤨</button>
+        <button class="transport-icon" id="song-prev" type="button" aria-label="Previous song" title="Previous">⏮</button>
+        <button class="player-button" id="song-toggle" type="button" aria-label="Play">▶</button>
+        <button class="transport-icon" id="song-next" type="button" aria-label="Next song" title="Next">⏭</button>
+        <button class="transport-icon" id="song-repeat" type="button" aria-label="Repeat" title="Repeat">↻</button>
+      </div>
+      <div class="volume-row"><span>♪</span><input id="song-volume" type="range" min="0" max="1" step="0.01" value="0.85" aria-label="Volume"><span>♫</span></div>
+    </div>
+
+    <div class="playlist-heading"><span>THE PLAYLIST</span><small>pick your favourite ♡</small></div>
+    <div class="track-list" id="song-track-list">
+      <button class="track-row active" type="button" data-track="0"><span class="track-number">01</span><span class="track-meta"><b>A little melody · 01</b><small>Her voice, captured in a moment</small></span><span class="track-duration">—:—</span><span class="track-play">▶</span></button>
+      <button class="track-row" type="button" data-track="1"><span class="track-number">02</span><span class="track-meta"><b>A little melody · 02</b><small>Another moment to replay</small></span><span class="track-duration">—:—</span><span class="track-play">▶</span></button>
+      <button class="track-row" type="button" data-track="2"><span class="track-number">03</span><span class="track-meta"><b>A little melody · 03</b><small>A voice note turned into a memory</small></span><span class="track-duration">—:—</span><span class="track-play">▶</span></button>
+      <button class="track-row" type="button" data-track="3"><span class="track-number">04</span><span class="track-meta"><b>A little melody · 04</b><small>Press play, stay a little</small></span><span class="track-duration">—:—</span><span class="track-play">▶</span></button>
+      <button class="track-row" type="button" data-track="4"><span class="track-number">05</span><span class="track-meta"><b>A little melody · 05</b><small>One more song, just because</small></span><span class="track-duration">—:—</span><span class="track-play">▶</span></button>
+      <button class="track-row" type="button" data-track="5"><span class="track-number">06</span><span class="track-meta"><b>A little melody · 06</b><small>A tiny favourite in the making</small></span><span class="track-duration">—:—</span><span class="track-play">▶</span></button>
+      <button class="track-row" type="button" data-track="6"><span class="track-number">07</span><span class="track-meta"><b>A little melody · 07</b><small>Some sounds feel like sunshine</small></span><span class="track-duration">—:—</span><span class="track-play">▶</span></button>
+      <button class="track-row" type="button" data-track="7"><span class="track-number">08</span><span class="track-meta"><b>A little melody · 08</b><small>Keep this one close</small></span><span class="track-duration">—:—</span><span class="track-play">▶</span></button>
+      <button class="track-row" type="button" data-track="8"><span class="track-number">09</span><span class="track-meta"><b>A little melody · 09</b><small>And one last little encore</small></span><span class="track-duration">—:—</span><span class="track-play">▶</span></button>
+    </div>
+    <p class="album-note">No stage needed. Her voice is the whole concert. 🎧</p>
+    <audio id="prakriti-audio" preload="metadata">
+      <source src="assets/prakriti-song-01.mp3" type="audio/mpeg">
+    </audio>
+  </section>
+
+  <section class="voice-card">
+    <div class="voice-stage" id="voice-stage">
+      <div class="stage-lights"></div>
+      <div class="voice-icon">🎤</div>
+      <div class="kicker">PRAKRITI'S PRIVATE CONCERT</div>
+      <h2 class="voice-title">Your stage. Your rules.</h2>
+      <p class="voice-copy">The audience is waiting… and yes, it's your biggest fan. Pick a vibe and accept your little singing challenge.</p>
+      <div class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="voice-prompt">1. Choose your concert mood</div>
+      <div class="mood-buttons">
+        <button type="button" data-mood="dreamy">🌙 Dreamy</button>
+        <button type="button" data-mood="romantic">💗 Romantic</button>
+        <button type="button" data-mood="bolly">🎬 Bollywood</button>
+        <button type="button" data-mood="power">⚡ Power vocals</button>
+      </div>
+      <div class="voice-prompt" style="margin-top:22px">2. Your surprise stage challenge</div>
+      <div class="voice-reveal" id="voice-reveal" aria-live="polite">Pick a mood, then tap the button to reveal your challenge. ♡</div>
+      <div class="stage-actions">
+        <button class="encore-button" type="button" id="challenge-button">Give me a challenge ✨</button>
+        <button class="applause-button" type="button" id="applause-button">I nailed it! 👏</button>
+      </div>
+      <div class="scoreboard" aria-live="polite"><span id="applause-count">♡ 0</span><span id="crowd-reaction">The crowd is warming up…</span></div>
+      <p class="voice-footnote">P.S. No judges. No marks. Just sing like nobody's watching. ♡</p>
+    </div>
+  </section>
+
+  <section class="pickup">
+    <div class="kicker">a little attempt at making you smile</div>
+    <div class="line" id="pickup-line">Are you a website? Because I keep finding new reasons to admire you. ♡</div>
+    <button type="button" id="next-line">One more? ✨</button>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>There are two little surprises for you</h2>
+      <p>Take your time. Open whichever one makes you smile first. ✨</p>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <div class="icon">💌</div><div class="kicker">a tiny invitation</div>
+        <h3>One question for you</h3>
+        <p class="desc">A playful little invitation, wrapped in a bit of courage and a whole lot of sweetness.</p>
+        <a class="open" href="date-invite/index.html"><span>Open your invitation <b>↗</b></span></a>
+      </article>
+      <article class="card">
+        <div class="icon">💗</div><div class="kicker">a heart full of words</div>
+        <h3>Love in every language</h3>
+        <p class="desc">A glowing heart made of little ways to say something beautiful, across languages and miles.</p>
+        <a class="open" href="love-heart/index.html"><span>See the little heart <b>↗</b></span></a>
+      </article>
+    </div>
+  </section>
+  <footer class="footer">If this made you smile even a little, then it did its job. ♡</footer>
+
+  <section class="poetry-section" aria-label="Little moments and poetry">
+    <div class="poetry-intro">
+      <div class="kicker">A LITTLE CORNER, JUST FOR YOU</div>
+      <h2>Little Moments, Little Poetry ♡</h2>
+      <p>Some feelings are too special to keep only in words. So here's a little collection of moments, with a few lines from my heart.</p>
+    </div>
+    <div class="poetry-list">
+      <article class="poetry-card">
+        <div class="poetry-video-wrap">
+          <video class="poetry-video" controls playsinline preload="metadata">
+            <source src="assets/little-moments/little-moment-01.mp4" type="video/mp4">
+            Your browser does not support video playback.
+          </video>
+        </div>
+        <div class="poetry-copy">
+          <div class="poetry-number">01 · A little flower, a little you</div>
+          <h3>Kuch Phool, Kuch Yaadein, Aur Tum... 🌷</h3>
+          <p class="poetry-lines">
+            <span>“Kya phool mein bahaar hai?” tumne kabhi poochha tha,</span>
+            <span>Mere dil ne toh us pal bhi bas tumhe socha tha.</span>
+            <span>Phoolon ko toh mausam bhi kabhi murjha deta hai,</span>
+            <span>Par tera zikr aaj bhi mere chehre pe muskaan le aata hai. ♡</span>
+          </p>
+          <div class="poetry-heart">♡</div>
+        </div>
+      </article>
+
+      <article class="poetry-card">
+        <div class="poetry-video-wrap">
+          <video class="poetry-video" controls playsinline preload="metadata">
+            <source src="assets/little-moments/little-moment-02.mp4" type="video/mp4">
+            Your browser does not support video playback.
+          </video>
+        </div>
+        <div class="poetry-copy">
+          <div class="poetry-number">02 · Your light</div>
+          <h3>Tumhare Saath Hi Noor Hai 🌅</h3>
+          <p class="poetry-lines">
+            <span>Tumhare hone par humko gurur aata hai,</span>
+            <span>Tum saath ho toh har manzar noor paata hai.</span>
+            <span>Ye sooraj ki kirnein kya muqaabla karengi humse,</span>
+            <span>Saara noor toh hum par bhi aapke saath aata hai. ❤️✨</span>
+          </p>
+          <div class="poetry-heart">♡</div>
+        </div>
+      </article>
+
+      <article class="poetry-card">
+        <div class="poetry-video-wrap">
+          <video class="poetry-video" controls playsinline preload="metadata">
+            <source src="assets/little-moments/little-moment-03.mp4" type="video/mp4">
+            Your browser does not support video playback.
+          </video>
+        </div>
+        <div class="poetry-copy">
+          <div class="poetry-number">03 · Your voice, my world</div>
+          <h3>Teri Awaaz, Meri Duniya 🎸</h3>
+          <p class="poetry-lines">
+            <span>Tere haathon mein guitar ho, toh shaam bhi khaas lagti hai,</span>
+            <span>Teri awaaz sun loon toh har dhun tere naam lagti hai.</span>
+            <span>Log suron mein sukoon dhoondhte hain zamaane bhar mein,</span>
+            <span>Mujhe toh teri awaaz mein hi meri poori duniya milti hai. ❤️</span>
+          </p>
+          <div class="poetry-heart">♡</div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="closing-love-note">
+    <div class="closing-kicker">ONE LAST LITTLE THING</div>
+    <h2>I fell even more in love with you while making this website.</h2>
+    <p>Every little detail reminded me of how special you are. ♡</p>
+    <span class="closing-heart">♥</span>
+  </section>
+
 </main>
+<script>
+
+
+const songFiles = Array.from({length: 9}, (_, i) => `assets/prakriti-song-${String(i + 1).padStart(2, "0")}.mp3`);
+const songNames = Array.from({length: 9}, (_, i) => `A little melody · ${String(i + 1).padStart(2, "0")}`);
+const audioPlayer = document.getElementById("prakriti-audio");
+const songToggle = document.getElementById("song-toggle");
+const songProgress = document.getElementById("song-progress");
+const songTime = document.getElementById("song-time");
+const currentTimeLabel = document.getElementById("song-current-time");
+const trackTitle = document.getElementById("track-title");
+const playStatus = document.getElementById("play-status");
+const playerSection = document.querySelector(".voice-album");
+const trackRows = [...document.querySelectorAll(".track-row")];
+let currentSong = 0, shuffleOn = false, repeatOn = false;
+const fmtTime = value => {
+  if (!Number.isFinite(value)) return "0:00";
+  return Math.floor(value / 60) + ":" + Math.floor(value % 60).toString().padStart(2, "0");
+};
+function paintPlaylist() {
+  trackRows.forEach((row, i) => {
+    row.classList.toggle("active", i === currentSong);
+    row.querySelector(".track-play").textContent = i === currentSong && !audioPlayer.paused ? "Ⅱ" : "▶";
+  });
+}
+function updatePlayState() {
+  const playing = !audioPlayer.paused;
+  songToggle.textContent = playing ? "Ⅱ" : "▶";
+  songToggle.setAttribute("aria-label", playing ? "Pause" : "Play");
+  playerSection.classList.toggle("is-playing", playing);
+  paintPlaylist();
+}
+function chooseSong(index, autoplay = true) {
+  currentSong = (index + songFiles.length) % songFiles.length;
+  audioPlayer.pause();
+  audioPlayer.src = songFiles[currentSong];
+  audioPlayer.load();
+  trackTitle.textContent = songNames[currentSong];
+  playStatus.textContent = "A little song, just for you ♡";
+  songProgress.value = 0;
+  currentTimeLabel.textContent = "0:00";
+  songTime.textContent = "0:00";
+  paintPlaylist();
+  if (autoplay) audioPlayer.play().catch(() => { playStatus.textContent = "Tap play when you're ready ♡"; });
+}
+function nextSong() {
+  if (shuffleOn) {
+    let next = currentSong;
+    while (songFiles.length > 1 && next === currentSong) next = Math.floor(Math.random() * songFiles.length);
+    chooseSong(next, true);
+  } else chooseSong(currentSong + 1, true);
+}
+document.getElementById("song-track-list").addEventListener("click", e => {
+  const row = e.target.closest(".track-row");
+  if (row) chooseSong(Number(row.dataset.track), true);
+});
+songToggle.addEventListener("click", () => {
+  if (audioPlayer.paused) audioPlayer.play().catch(() => { playStatus.textContent = "Could not play this audio."; });
+  else audioPlayer.pause();
+});
+document.getElementById("song-next").addEventListener("click", nextSong);
+document.getElementById("song-prev").addEventListener("click", () => {
+  if (audioPlayer.currentTime > 3) audioPlayer.currentTime = 0;
+  else chooseSong(currentSong - 1, true);
+});
+document.getElementById("song-shuffle").addEventListener("click", e => {
+  shuffleOn = !shuffleOn;
+  e.currentTarget.classList.toggle("selected", shuffleOn);
+  playStatus.textContent = shuffleOn ? "Shuffle is on ✨" : "Playing in playlist order";
+});
+document.getElementById("song-repeat").addEventListener("click", e => {
+  repeatOn = !repeatOn;
+  e.currentTarget.classList.toggle("selected", repeatOn);
+  playStatus.textContent = repeatOn ? "This song will repeat ↻" : "Repeat is off";
+});
+document.getElementById("song-volume").addEventListener("input", e => { audioPlayer.volume = Number(e.target.value); });
+audioPlayer.volume = 0.85;
+audioPlayer.addEventListener("play", updatePlayState);
+audioPlayer.addEventListener("pause", updatePlayState);
+audioPlayer.addEventListener("timeupdate", () => {
+  if (Number.isFinite(audioPlayer.duration) && audioPlayer.duration > 0) {
+    songProgress.value = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+    currentTimeLabel.textContent = fmtTime(audioPlayer.currentTime);
+    songTime.textContent = fmtTime(audioPlayer.duration);
+  }
+});
+audioPlayer.addEventListener("loadedmetadata", () => {
+  songTime.textContent = fmtTime(audioPlayer.duration);
+  const duration = trackRows[currentSong].querySelector(".track-duration");
+  if (duration) duration.textContent = fmtTime(audioPlayer.duration);
+});
+audioPlayer.addEventListener("ended", () => {
+  if (repeatOn) { audioPlayer.currentTime = 0; audioPlayer.play(); }
+  else if (currentSong < songFiles.length - 1 || shuffleOn) nextSong();
+  else { playStatus.textContent = "That was lovely. Replay? ♡"; updatePlayState(); }
+});
+songProgress.addEventListener("input", () => {
+  if (Number.isFinite(audioPlayer.duration) && audioPlayer.duration > 0) {
+    audioPlayer.currentTime = (Number(songProgress.value) / 100) * audioPlayer.duration;
+  }
+});
+trackRows.forEach((row, i) => {
+  const duration = [89.9,72.9,97.9,55.7,55.8,49.8,44.2,72.6,63.0][i];
+  row.querySelector(".track-duration").textContent = fmtTime(duration);
+});
+const stageChallenges = {
+  dreamy: [
+    "Sing one song that feels like watching the stars at 2 AM. 🌙",
+    "Hum the prettiest melody you know for 10 seconds.",
+    "Pick a song that sounds like a peaceful rainy evening."
+  ],
+  romantic: [
+    "Sing a line that could make someone fall in love. 💗",
+    "Choose a love song and perform it like it's a movie scene.",
+    "Dedicate one chorus to someone who made you smile today."
+  ],
+  bolly: [
+    "Your Bollywood playback debut: give us your most dramatic chorus! 🎬",
+    "Pick a song for a slow-motion entry scene.",
+    "Sing a hook step song — bonus points for full expressions."
+  ],
+  power: [
+    "Your concert finale: hit the biggest note you're comfortable with! ⚡",
+    "Choose a song that makes you feel unstoppable.",
+    "Give us 10 seconds of full main-character energy."
+  ]
+};
+let selectedStageMood = "";
+let challengeIndex = -1;
+let applause = 0;
+const voiceReveal = document.getElementById("voice-reveal");
+const crowdReaction = document.getElementById("crowd-reaction");
+const applauseCount = document.getElementById("applause-count");
+document.querySelectorAll(".mood-buttons button").forEach(button => {
+  button.addEventListener("click", () => {
+    selectedStageMood = button.dataset.mood;
+    challengeIndex = -1;
+    document.querySelectorAll(".mood-buttons button").forEach(item => item.classList.toggle("active", item === button));
+    voiceReveal.textContent = "Mood selected! Ready for your surprise challenge? 🎶";
+  });
+});
+document.getElementById("challenge-button").addEventListener("click", () => {
+  if (!selectedStageMood) {
+    voiceReveal.textContent = "First choose your concert mood above, superstar. ♡";
+    return;
+  }
+  const challenges = stageChallenges[selectedStageMood];
+  challengeIndex = (challengeIndex + 1) % challenges.length;
+  voiceReveal.textContent = challenges[challengeIndex];
+  crowdReaction.textContent = "The crowd is listening… 🎧";
+});
+document.getElementById("applause-button").addEventListener("click", () => {
+  applause++;
+  applauseCount.textContent = "♡ " + applause;
+  const reactions = ["THE CROWD GOES WILD! 🎉", "ONE MORE SONG! 👏", "STANDING OVATION! ✨", "THAT WAS ICONIC! 💗", "ENCORE, ENCORE! 🎶"];
+  crowdReaction.textContent = reactions[(applause - 1) % reactions.length];
+  const stage = document.getElementById("voice-stage");
+  stage.classList.remove("celebrate");
+  void stage.offsetWidth;
+  stage.classList.add("celebrate");
+});
+const pickupLines = [
+  "You are 9/10 because I'm that 1 you needed.",
+  "I don't believe in astrology, but somehow all my stars point towards you.",
+  "If I could rearrange the alphabet, I'd put U and I together.",
+  "I was perfectly fine being a moon until you became my entire universe.",
+  "You're not a chapter in my story; you're the plot twist I never knew I needed.",
+  "I wonder if sunsets get jealous of how effortlessly you steal the spotlight.",
+  "Are you Wi-Fi? Because I feel a connection I can't explain.",
+  "Are you a magician? Because whenever I look at you, everyone else disappears.",
+  "Do you have Google Maps? Because I keep getting lost in your eyes.",
+  "Are you a notification? Because my face lights up whenever you appear.",
+  "If being pretty was a crime, you'd be serving a lifetime sentence."
+];
+let pickupIndex = 0;
+document.getElementById("next-line").addEventListener("click", () => {
+  pickupIndex = (pickupIndex + 1) % pickupLines.length;
+  const line = document.getElementById("pickup-line");
+  line.style.opacity = "0";
+  setTimeout(() => {
+    line.textContent = pickupLines[pickupIndex];
+    line.style.opacity = "1";
+  }, 160);
+});
+
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    document.getElementById("intro").classList.add("hide");
+    document.getElementById("content").classList.add("ready");
+  }, 1600);
+});
+</script>
+
 </body>
 </html>

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07050a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>TUNNU BLOOMS — For Prakriti</title>
+<style>
+:root{--pink:#ff9acb;--rose:#f16da8;--mint:#a7e9cb;--cream:#fff3f8;--muted:#b9a6b2;--line:#f4b7d52b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07050a;color:var(--cream);font-family:Georgia,serif}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+#stage{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#1c101b 0%,#0a070d 46%,#050408 100%)}
+#stage:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:54px 54px;mask-image:radial-gradient(ellipse at center,#000 0%,transparent 78%)}
+#source{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#render{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* A restrained generative-interface frame. The source video itself is drawn unchanged. */
+#frame{position:absolute;inset:0;pointer-events:none;z-index:2}
+#topbar{position:absolute;top:calc(env(safe-area-inset-top) + 17px);left:clamp(16px,4vw,46px);right:clamp(16px,4vw,46px);display:flex;align-items:center;justify-content:space-between;gap:12px;font:9px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.19em;text-transform:uppercase;color:#f8dce9b8}
+.brand{display:flex;align-items:center;gap:9px;white-space:nowrap}.brand-mark{width:7px;height:7px;border-radius:50%;background:var(--pink);box-shadow:0 0 13px var(--pink)}
+#topmeta{display:flex;align-items:center;gap:16px;text-align:right}.live{display:flex;align-items:center;gap:7px;color:#d9f4e8}.live i{width:6px;height:6px;border-radius:50%;background:#9af0c7;box-shadow:0 0 10px #9af0c7;animation:pulse 1.4s infinite}
+#sideleft,#sideright{position:absolute;top:50%;transform:translateY(-50%);font:8px ui-monospace,monospace;letter-spacing:.18em;color:#f4c6d9a1;writing-mode:vertical-rl;pointer-events:none}
+#sideleft{left:clamp(9px,2.1vw,24px);transform:translateY(-50%) rotate(180deg)}#sideright{right:clamp(9px,2.1vw,24px)}
+#bottompanel{position:absolute;left:clamp(16px,4vw,46px);right:clamp(16px,4vw,46px);bottom:calc(env(safe-area-inset-bottom) + 19px);display:grid;grid-template-columns:1fr auto;align-items:end;gap:16px;pointer-events:none}
+#statusblock{min-width:0}.micro{font:8px ui-monospace,monospace;letter-spacing:.22em;text-transform:uppercase;color:#cba9bb}.statusline{margin-top:8px;font:clamp(10px,1.4vw,12px) ui-monospace,monospace;letter-spacing:.12em;color:#ffeaf3}.statusline:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--pink);box-shadow:0 0 9px var(--pink);margin:0 9px 1px 0}
+#substatus{margin-top:6px;font:8px ui-monospace,monospace;letter-spacing:.12em;color:#bba8b4a6}
+#timeline{height:2px;background:#ffffff1a;margin-top:13px;max-width:420px;overflow:hidden}#timeline i{display:block;width:0;height:100%;background:linear-gradient(90deg,#e65f9e,#ffe1ee);box-shadow:0 0 10px #f16da8}
+#sound,#fullscreen{pointer-events:auto;border:1px solid #e8a5c64a;background:#100a12b8;color:#ffeaf4;padding:10px 12px;font:8px ui-monospace,monospace;letter-spacing:.12em;backdrop-filter:blur(12px);min-height:36px}
+#controls{display:flex;gap:8px;align-items:center}
+#intro,#ending{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;background:radial-gradient(ellipse at 50% 48%,#281020f2,#050207fa 74%);transition:opacity 1s,visibility 1s;z-index:5}
+#intro.hide,#ending.hide{opacity:0;visibility:hidden;pointer-events:none}
+.eyebrow{font:9px ui-monospace,monospace;letter-spacing:.25em;text-transform:uppercase;color:#e4b8ce}
+h1{font-size:clamp(42px,8vw,82px);font-weight:400;line-height:.98;letter-spacing:-.055em;margin:22px 0 16px;text-shadow:0 0 45px #ff78b833}h1 em,#ending em{font-weight:400;color:var(--pink)}
+#intro p,#ending p{font-size:clamp(15px,2vw,19px);line-height:1.55;color:#e0c6d2;max-width:440px;margin:0 0 30px}
+.action{border:1px solid #f3a5cb99;background:linear-gradient(135deg,#632542e8,#180b15);color:#fff3f8;padding:17px 29px;min-height:54px;font:9px ui-monospace,monospace;letter-spacing:.2em;box-shadow:0 0 48px #ff75b52b;backdrop-filter:blur(14px)}.action:active{transform:scale(.97)}
+#ending h2{font-size:clamp(48px,9vw,92px);font-weight:400;letter-spacing:-.04em;margin:20px 0 8px}#ending p{margin-bottom:28px}
+#cornernote{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 58px);transform:translateX(-50%);font:7px ui-monospace,monospace;letter-spacing:.24em;color:#d9b5c8a0;white-space:nowrap;pointer-events:none}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.72)}}
+@media(max-width:600px){#topbar{font-size:7px;letter-spacing:.12em}#topmeta{gap:8px}.hide-mobile{display:none}#sideleft,#sideright{font-size:7px}#bottompanel{grid-template-columns:1fr;bottom:calc(env(safe-area-inset-bottom) + 14px)}#controls{position:absolute;right:0;bottom:0}#timeline{max-width:58vw}#substatus{max-width:65vw;line-height:1.5}}
+@media(orientation:landscape) and (max-height:520px){#topbar{top:10px}#bottompanel{bottom:10px}#cornernote{top:42px}#intro h1{font-size:clamp(34px,7vh,54px)}#intro p{margin-bottom:14px}.action{min-height:44px;padding:12px 22px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+
+#flower3d{position:absolute;inset:0;z-index:8;background:radial-gradient(ellipse at 50% 42%,#21101f 0%,#09060d 48%,#030205 100%);opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 1.2s;overflow:hidden}
+#flower3d.show{opacity:1;visibility:visible}
+#bloomCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#bloomTitle{position:absolute;top:calc(env(safe-area-inset-top) + 24px);left:0;right:0;text-align:center;pointer-events:none;color:#f9dce9;font:9px ui-monospace,monospace;letter-spacing:.25em;text-transform:uppercase;text-shadow:0 0 18px #ff8ab7}
+#bloomCaption{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 24px);left:0;right:0;text-align:center;pointer-events:none;color:#f4d7e4;font:clamp(13px,2vw,17px) Georgia,serif;text-shadow:0 0 20px #ff8ab766}
+#bloomCaption em{color:#ff9acb}
+#orbitControls{position:absolute;right:clamp(14px,3vw,34px);top:50%;transform:translateY(-50%);display:grid;grid-template-columns:repeat(3,42px);gap:7px;padding:10px;border:1px solid #f5b4d52d;background:#0b0712a8;backdrop-filter:blur(14px);border-radius:16px}
+#orbitControls button,#bloomActions button{width:42px;height:42px;border:1px solid #f3b4d54d;border-radius:10px;background:#1c1020cc;color:#ffeaf4;font:17px ui-monospace,monospace;touch-action:manipulation}
+#orbitControls button:active,#bloomActions button:active{background:#73304f;transform:scale(.96)}
+#orbitControls .empty{visibility:hidden}
+#bloomActions{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 62px);transform:translateX(-50%);display:flex;gap:8px}
+#bloomActions button{width:auto;height:36px;padding:0 13px;font:8px ui-monospace,monospace;letter-spacing:.12em;white-space:nowrap}
+#dragHint{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 52px);transform:translateX(-50%);font:7px ui-monospace,monospace;letter-spacing:.18em;color:#d7b9c8a0;white-space:nowrap;pointer-events:none}
+@media(max-width:600px){#orbitControls{grid-template-columns:repeat(3,36px);gap:5px;padding:7px;right:9px}#orbitControls button{width:36px;height:36px}#bloomActions{bottom:calc(env(safe-area-inset-bottom) + 56px)}#bloomActions button{padding:0 9px;font-size:7px}}
+
+
+#loveModal{position:absolute;inset:0;z-index:20;display:grid;place-items:center;padding:22px;background:#050208b8;backdrop-filter:blur(12px);opacity:0;visibility:hidden;transition:.25s}
+#loveModal.open{opacity:1;visibility:visible}
+#loveCard{position:relative;width:min(420px,92vw);padding:28px 25px 24px;border:1px solid #ffb4d64d;border-radius:18px;background:linear-gradient(145deg,#21101fef,#09070df5);box-shadow:0 20px 90px #000b,0 0 55px #ff76b51c;text-align:center}
+#loveClose{position:absolute;right:12px;top:10px;border:1px solid #f4b5d54d;border-radius:50%;width:32px;height:32px;background:#170d18;color:#ffeaf4;font-size:18px}
+#loveFlag{font:22px Georgia,serif;margin:4px 0 12px}#loveLanguage{font:8px ui-monospace,monospace;letter-spacing:.24em;text-transform:uppercase;color:#d6a9bf}
+#lovePhrase{font:clamp(25px,6vw,38px) Georgia,serif;color:#ffeaf4;margin:14px 0 8px;overflow-wrap:anywhere;text-shadow:0 0 24px #ff86b766}
+#lovePronunciation{font:italic 14px Georgia,serif;color:#f4a9cc;margin:0 0 15px}#loveMeaning{font:14px/1.6 Georgia,serif;color:#d9c5d0;margin:0 auto;max-width:310px}
+#loveHint{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 78px);transform:translateX(-50%);font:7px ui-monospace,monospace;letter-spacing:.15em;color:#f4c8dba8;white-space:nowrap;pointer-events:none}
+
+</style></head>
+<body><main id="stage">
+<video id="source" playsinline webkit-playsinline preload="auto"><source src="media/flower-generation.mp4" type="video/mp4"></video>
+<canvas id="render" aria-label="Flower formation film"></canvas>
+<div id="frame" aria-hidden="true">
+ <header id="topbar"><div class="brand"><span class="brand-mark"></span><span>TUNNU / BLOOMS</span></div><div id="topmeta"><span class="hide-mobile">ORGANIC FORM STUDY&nbsp; · &nbsp;01</span><span class="live"><i></i> GENERATION IN PROGRESS</span></div></header>
+ <div id="cornernote">PETAL STRUCTURE&nbsp; / &nbsp;LIVE VISUALIZATION</div>
+ <div id="sideleft">RADIAL SYMMETRY&nbsp; · &nbsp;BOTANICAL STUDY</div><div id="sideright">PINK FILAMENT&nbsp; · &nbsp;SOFT BLOOM</div>
+ <footer id="bottompanel"><div id="statusblock"><div class="micro">CURRENT PROCESS</div><div class="statusline" id="status">Preparing organic structure</div><div id="substatus">Mapping the first delicate forms</div><div id="timeline"><i></i></div></div><div id="controls"><button id="sound">SOUND OFF</button><button id="fullscreen">⛶ FULL VIEW</button></div></footer>
+</div>
+<section id="intro"><div class="eyebrow">A LITTLE DIGITAL GARDEN · JUST FOR YOU</div><h1>Some feelings<br>are <em>too beautiful</em><br>to keep as words.</h1><p>So I made one of them bloom.</p><button class="action" id="begin">BEGIN THE GENERATION ✿</button></section>
+<section id="ending" class="hide"><div class="eyebrow">AND EVERY LITTLE PIECE FOUND ITS PLACE</div><h2>For you, <em>Prakriti.</em></h2><p>With all my heart. ♡</p><button class="action" id="again">LET IT BLOOM AGAIN ↗</button></section>
+</main>
+
+<section id="flower3d" aria-label="Interactive 3D flower">
+ <canvas id="bloomCanvas"></canvas>
+ <div id="bloomTitle">TUNNU / BLOOMS &nbsp; · &nbsp; A FLOWER, JUST FOR YOU</div>
+ <div id="dragHint">DRAG TO ORBIT &nbsp; · &nbsp; USE THE CONTROLS TO EXPLORE</div>
+ <div id="orbitControls" aria-label="Flower view controls">
+  <span class="empty"></span><button id="lookUp" aria-label="Look up">↑</button><span class="empty"></span>
+  <button id="lookLeft" aria-label="Rotate left">←</button><button id="lookDown" aria-label="Look down">↓</button><button id="lookRight" aria-label="Rotate right">→</button>
+  <span class="empty"></span><button id="zoomIn" aria-label="Zoom in">＋</button><button id="zoomOut" aria-label="Zoom out">－</button>
+ </div>
+ <div id="bloomActions"><button id="autoRotate">AUTO ROTATE: ON</button><button id="resetView">RESET VIEW</button></div>
+ <div id="bloomCaption">Some feelings are too beautiful to keep as words.<br><em>For you, Prakriti. ♡</em></div>
+ <div id="loveHint">ZOOM IN · TAP A PHRASE TO DISCOVER ITS LANGUAGE</div>
+ <div id="loveModal" role="dialog" aria-modal="true" aria-labelledby="lovePhrase"><div id="loveCard"><button id="loveClose" aria-label="Close">×</button><div id="loveFlag"></div><div id="loveLanguage"></div><div id="lovePhrase"></div><div id="lovePronunciation"></div><p id="loveMeaning"></p></div></div>
+</section>
+
+<script>
+(()=>{
+const video=document.getElementById('source'),canvas=document.getElementById('render'),ctx=canvas.getContext('2d',{alpha:false}),$=id=>document.getElementById(id);let active=false,raf=0,muted=true;
+function resize(){const d=Math.min(devicePixelRatio||1,1.5),w=innerWidth,h=innerHeight;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',resize,{passive:true});resize();
+function draw(){if(!active)return;const w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio||1,1.5);ctx.setTransform(d,0,0,d,0,0);ctx.fillStyle='#07050a';ctx.fillRect(0,0,w,h);
+ // Draw the supplied footage frame-for-frame without filters, particles, cropping, retouching or compositing.
+ if(video.readyState>=2){const vw=video.videoWidth||512,vh=video.videoHeight||540,scale=Math.min(w/vw,h/vh),dw=vw*scale,dh=vh*scale;ctx.drawImage(video,(w-dw)/2,(h-dh)/2,dw,dh)}
+ const duration=video.duration||25,progress=Math.min(1,video.currentTime/duration);$('timeline').firstElementChild.style.width=(progress*100)+'%';
+ const t=video.currentTime;let a,b;
+ if(t<4){a='Establishing the first petal forms';b='Preparing the bloom structure'}else if(t<9){a='Building the petal arrangement';b='Tracing delicate botanical contours'}else if(t<15){a='Opening the floral geometry';b='Layer by layer · form taking shape'}else if(t<21){a='Refining the final silhouette';b='Balancing colour, light and symmetry'}else{a='Completing the bloom';b='A little something, made with love'}
+ $('status').textContent=a;$('substatus').textContent=b;raf=requestAnimationFrame(draw)}
+async function begin(){if(active)return;active=true;$('intro').classList.add('hide');$('ending').classList.add('hide');video.muted=muted;video.currentTime=0;try{await video.play();cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}catch(e){active=false;$('intro').classList.remove('hide');$('intro').querySelector('p').textContent='Tap again to begin · the film needs to load first.'}}
+$('begin').addEventListener('click',begin);
+video.addEventListener('ended',()=>{active=false;cancelAnimationFrame(raf);$('flower3d').classList.add('show');if(window.launchBloom3D)window.launchBloom3D();else $('ending').classList.remove('hide')});
+$('sound').addEventListener('click',()=>{muted=!muted;video.muted=muted;$('sound').textContent=muted?'SOUND OFF':'SOUND ON';if(!muted&&video.paused&&active)video.play().catch(()=>{})});
+$('fullscreen').addEventListener('click',async()=>{try{if(!document.fullscreenElement){const el=document.documentElement;if(el.requestFullscreen)await el.requestFullscreen();else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();else $('fullscreen').textContent='USE DEVICE FULL VIEW'}else if(document.exitFullscreen)await document.exitFullscreen()}catch(e){$('fullscreen').textContent='USE DEVICE FULL VIEW'}});
+$('again').addEventListener('click',()=>{video.pause();video.currentTime=0;active=false;cancelAnimationFrame(raf);$('ending').classList.add('hide');$('intro').classList.remove('hide')});
+video.addEventListener('error',()=>{if(!active)return;active=false;$('intro').classList.remove('hide');$('intro').querySelector('p').textContent='Could not load the film · keep the media folder beside index.html'});
+})();
+</script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+let renderer,scene,camera,flower,raf3d,auto=true,drag=false,lastX=0,lastY=0,rotX=-0.12,rotY=0,dist=8.4,wordSprites=[],raycaster,mouse;
+const canvas=document.getElementById('bloomCanvas');
+function makePetal(layer,index,count){
+ const angle=index/count*Math.PI*2+layer*.19;
+ const len=[1.45,1.2,.91][layer],wid=[.68,.61,.49][layer];
+ const rows=34,cols=18,positions=[],indices=[],linePositions=[];
+ const phase=index*2.31+layer*1.7;
+ function point(s,u){
+  const edge=Math.pow(Math.abs(u),1.55);const width=Math.sin(Math.PI*Math.pow(s,.78))*wid*(1-.22*s);
+  const rr=.12+s*len;
+  const lateral=u*width;
+  const ripple=.025*Math.sin(s*22+phase+u*5)+.012*Math.sin(s*43-u*9+phase);
+  const radial=rr+ripple;
+  const x=Math.cos(angle)*radial-Math.sin(angle)*lateral;
+  const z=Math.sin(angle)*radial+Math.cos(angle)*lateral;
+  const cup=.10+Math.sin(s*Math.PI)*(.30+layer*.025)-edge*.12 + .035*Math.sin(s*10+phase);
+  const y=2.55+cup + .08*Math.cos(angle*3+phase)*s;
+  return [x,y,z];
+ }
+ for(let r=0;r<=rows;r++)for(let c=0;c<=cols;c++){const s=r/rows,u=c/cols*2-1;positions.push(...point(s,u));}
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const a=r*(cols+1)+c,b=a+1,d=(r+1)*(cols+1)+c,e=d+1;indices.push(a,d,b,b,d,e);}
+ // Fine filament lattice, echoing the source flower's dense wire-like petals.
+ for(let r=0;r<=rows;r+=2){for(let c=0;c<cols;c++){linePositions.push(...point(r/rows,c/cols*2-1),...point(r/rows,(c+1)/cols*2-1));}}
+ for(let c=0;c<=cols;c+=2){for(let r=0;r<rows;r++){linePositions.push(...point(r/rows,c/cols*2-1),...point((r+1)/rows,c/cols*2-1));}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setIndex(indices);g.computeVertexNormals();
+ const hue=.91+layer*.012,mat=new THREE.MeshPhongMaterial({color:new THREE.Color().setHSL(hue,.66,.62-layer*.035),side:THREE.DoubleSide,transparent:true,opacity:.28,depthWrite:false,shininess:80,specular:0xffc5e0});
+ const mesh=new THREE.Mesh(g,mat);mesh.renderOrder=layer+1;
+ const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(linePositions,3));
+ const lm=new THREE.LineBasicMaterial({color:layer===0?0xff9dc9:0xffc1dc,transparent:true,opacity:.36-layer*.045,blending:THREE.AdditiveBlending,depthWrite:false});
+ const lines=new THREE.LineSegments(lg,lm);lines.renderOrder=layer+4;
+ const group=new THREE.Group();group.add(mesh,lines);return group;
+}
+function makeLeaf(angle,y,len){const g=new THREE.BufferGeometry(),p=[],idx=[];const rows=22,cols=10;
+ for(let r=0;r<=rows;r++)for(let c=0;c<=cols;c++){let s=r/rows,u=c/cols*2-1,w=Math.sin(Math.PI*s)*.22;let rr=s*len;let x=Math.cos(angle)*rr-Math.sin(angle)*u*w,z=Math.sin(angle)*rr+Math.cos(angle)*u*w;let yy=y+Math.sin(s*Math.PI)*.17-Math.abs(u)*.055;p.push(x,yy,z)}
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){let a=r*(cols+1)+c,b=a+1,d=(r+1)*(cols+1)+c,e=d+1;idx.push(a,d,b,b,d,e)}g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshPhongMaterial({color:0x28785a,side:THREE.DoubleSide,transparent:true,opacity:.83,shininess:35}));m.position.y=0;return m}
+const loveWords=[
+ {lang:'English',phrase:'I love you',pron:'Eye luv yoo',meaning:'A simple, timeless way to say that someone is deeply loved.',flag:'♡'},
+ {lang:'Hindi',phrase:'मैं तुमसे प्यार करता हूँ',pron:'Main tumse pyaar karta hoon',meaning:'A heartfelt Hindi expression of love.',flag:'🇮🇳'},
+ {lang:'French',phrase:'Je t’aime',pron:'Zhuh tem',meaning:'Literally “I love you” — often associated with romance.',flag:'🇫🇷'},
+ {lang:'Spanish',phrase:'Te amo',pron:'Teh ah-moh',meaning:'A deeply affectionate way to say “I love you”.',flag:'🇪🇸'},
+ {lang:'Italian',phrase:'Ti amo',pron:'Tee ah-moh',meaning:'The classic Italian declaration of romantic love.',flag:'🇮🇹'},
+ {lang:'German',phrase:'Ich liebe dich',pron:'Ikh lee-buh dikh',meaning:'The direct German expression for “I love you”.',flag:'🇩🇪'},
+ {lang:'Japanese',phrase:'愛してる',pron:'Aishiteru',meaning:'A strong, intimate expression of love in Japanese.',flag:'🇯🇵'},
+ {lang:'Korean',phrase:'사랑해',pron:'Saranghae',meaning:'An affectionate, familiar way to say “I love you”.',flag:'🇰🇷'},
+ {lang:'Arabic',phrase:'أحبك',pron:'Uhibbuka / Uhibbuki',meaning:'“I love you”; the ending changes depending on whom you address.',flag:'♡'},
+ {lang:'Portuguese',phrase:'Eu te amo',pron:'Eh-oo chee ah-moo',meaning:'A warm Portuguese declaration of love.',flag:'🇵🇹'},
+ {lang:'Turkish',phrase:'Seni seviyorum',pron:'Seh-nee seh-vee-yo-room',meaning:'The everyday Turkish phrase for “I love you”.',flag:'🇹🇷'},
+ {lang:'Bengali',phrase:'আমি তোমাকে ভালোবাসি',pron:'Ami tomake bhalobashi',meaning:'A tender Bengali expression of love.',flag:'🇧🇩'},
+ {lang:'Urdu',phrase:'میں تم سے محبت کرتا ہوں',pron:'Main tum se mohabbat karta hoon',meaning:'A poetic Urdu expression meaning “I love you”.',flag:'♡'},
+ {lang:'Greek',phrase:'Σ’ αγαπώ',pron:'S’agapó',meaning:'The Greek phrase for “I love you”.',flag:'🇬🇷'},
+ {lang:'Russian',phrase:'Я тебя люблю',pron:'Ya tebya lyublyu',meaning:'The Russian declaration “I love you”.',flag:'🇷🇺'}
+];
+function makeWordSprite(item,index){
+ const c=document.createElement('canvas'),cx=c.getContext('2d');c.width=512;c.height=128;
+ cx.clearRect(0,0,512,128);cx.textAlign='center';cx.textBaseline='middle';
+ const size=item.phrase.length>16?31:item.phrase.length>10?38:48;
+ cx.font=`600 ${size}px Georgia, serif`;cx.shadowColor='#ff8fbe';cx.shadowBlur=18;cx.fillStyle='#fff0f7';cx.fillText(item.phrase,256,62,480);
+ cx.shadowBlur=5;cx.fillStyle='#ffacd0';cx.font='18px Arial';cx.fillText('✦',256,108);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+ const mat=new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,depthTest:false,opacity:.94,blending:THREE.AdditiveBlending});
+ const sprite=new THREE.Sprite(mat);sprite.scale.set(item.phrase.length>16?1.32:1.05,.33,1);sprite.userData.loveItem=item;sprite.userData.baseOpacity=.94;sprite.renderOrder=20;
+ // Arrange phrases across the petal canopy; they become legible as the viewer zooms in.
+ const ring=index%3,slot=Math.floor(index/3),angle=slot/5*Math.PI*2+ring*.34,radius=[.62,1.03,1.38][ring];
+ sprite.position.set(Math.cos(angle)*radius,3.08-ring*.105,Math.sin(angle)*radius);
+ return sprite;
+}
+function openLove(item){document.getElementById('loveFlag').textContent=item.flag;document.getElementById('loveLanguage').textContent=item.lang+' · A LITTLE LOVE, IN YOUR LANGUAGE';document.getElementById('lovePhrase').textContent=item.phrase;document.getElementById('lovePronunciation').textContent=item.pron;document.getElementById('loveMeaning').textContent=item.meaning;document.getElementById('loveModal').classList.add('open');auto=false;document.getElementById('autoRotate').textContent='AUTO ROTATE: OFF'}
+function closeLove(){document.getElementById('loveModal').classList.remove('open')}
+document.getElementById('loveClose').addEventListener('click',closeLove);document.getElementById('loveModal').addEventListener('click',e=>{if(e.target.id==='loveModal')closeLove()});
+function buildFlower(){flower=new THREE.Group();
+ // Curved, tapered stem
+ const pts=[new THREE.Vector3(0,-1.1,0),new THREE.Vector3(-.035,-.35,.015),new THREE.Vector3(.035,.45,0),new THREE.Vector3(0,1.25,0),new THREE.Vector3(0,2.5,0)];const curve=new THREE.CatmullRomCurve3(pts);
+ flower.add(new THREE.Mesh(new THREE.TubeGeometry(curve,80,.045,10,false),new THREE.MeshPhongMaterial({color:0x23694e,shininess:40})));
+ const leaf1=makeLeaf(-.4,.0,1.0);leaf1.position.set(0,.05,0);flower.add(leaf1);const leaf2=makeLeaf(2.7,.85,.78);leaf2.position.set(0,.75,0);flower.add(leaf2);const leaf3=makeLeaf(.3,-.58,.62);leaf3.position.set(0,-.5,0);flower.add(leaf3);
+ // Sepals beneath the flower head
+ for(let i=0;i<7;i++){let a=i/7*Math.PI*2;let sepal=makeLeaf(a,2.35,.53);sepal.scale.set(.72,.48,.72);sepal.position.y=2.24;flower.add(sepal)}
+ // Three staggered layers of overlapping, translucent filament petals
+ const counts=[21,17,13];for(let layer=0;layer<3;layer++){for(let i=0;i<counts[layer];i++){const petal=makePetal(layer,i,counts[layer]);petal.position.y=0;flower.add(petal)}}
+ // Dense central filaments and tiny glowing pollen tips
+ const center=new THREE.Group();for(let i=0;i<95;i++){const a=i*2.399963,r=.04+Math.sqrt(i/95)*.24,h=.06+((i*17)%11)/100;const x=Math.cos(a)*r,z=Math.sin(a)*r;const stem=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,2.76,z),new THREE.Vector3(x*1.12,2.76+h,z*1.12)]);center.add(new THREE.Line(stem,new THREE.LineBasicMaterial({color:0xffd2a4,transparent:true,opacity:.65})));const dot=new THREE.Mesh(new THREE.SphereGeometry(.012,5,5),new THREE.MeshBasicMaterial({color:0xffd9a8}));dot.position.set(x*1.12,2.76+h,z*1.12);center.add(dot)}flower.add(center);
+ // The flower is literally built from clickable declarations of love in 15 languages.
+ wordSprites=loveWords.map(makeWordSprite);wordSprites.forEach(sprite=>flower.add(sprite));
+ scene.add(flower);
+}
+function init(){if(renderer)return;scene=new THREE.Scene();scene.background=new THREE.Color(0x08050b);scene.fog=new THREE.FogExp2(0x08050b,.035);camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,100);camera.position.set(0,3.6,8.4);renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
+ scene.add(new THREE.AmbientLight(0xffc6df,.8));const key=new THREE.PointLight(0xff8fbd,95,18);key.position.set(-3,5,4);scene.add(key);const fill=new THREE.PointLight(0x9ce8c5,45,14);fill.position.set(3,1,-3);scene.add(fill);const rim=new THREE.DirectionalLight(0xffd8e9,2.2);rim.position.set(1,6,-4);scene.add(rim);buildFlower();
+ const stars=new THREE.BufferGeometry(),sp=[];for(let i=0;i<380;i++)sp.push((Math.random()-.5)*18,Math.random()*10-2,(Math.random()-.5)*12-3);stars.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));scene.add(new THREE.Points(stars,new THREE.PointsMaterial({color:0xffc6df,size:.012,transparent:true,opacity:.55})));
+ let moved=false;canvas.addEventListener('pointerdown',e=>{drag=true;moved=false;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!drag)return;if(Math.abs(e.clientX-lastX)+Math.abs(e.clientY-lastY)>2)moved=true;rotY+=(e.clientX-lastX)*.008;rotX+=(e.clientY-lastY)*.006;rotX=THREE.MathUtils.clamp(rotX,-.85,.7);lastX=e.clientX;lastY=e.clientY});canvas.addEventListener('pointerup',()=>{drag=false;setTimeout(()=>{drag=false},0)});canvas.addEventListener('pointercancel',()=>drag=false);
+ raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();canvas.addEventListener('click',e=>{if(moved){moved=false;return;}const rect=canvas.getBoundingClientRect();mouse.x=((e.clientX-rect.left)/rect.width)*2-1;mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(mouse,camera);const hits=raycaster.intersectObjects(wordSprites,false);if(hits.length)openLove(hits[0].object.userData.loveItem)});
+ addEventListener('resize',onResize);onResize();animate();}
+function onResize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
+function animate(){raf3d=requestAnimationFrame(animate);if(auto&&!drag)rotY+=.0018;flower.rotation.set(rotX,rotY,0);camera.position.set(0,3.4,dist);camera.lookAt(0,1.55,0);const visibility=THREE.MathUtils.clamp((8.8-dist)/3.2,.12,1);wordSprites.forEach((sp,i)=>{sp.material.opacity=visibility;sp.scale.set((sp.userData.loveItem.phrase.length>16?1.32:1.05)*(.72+visibility*.28),(.33)*(.72+visibility*.28),1)});renderer.render(scene,camera)}
+function nudge(dx,dy){rotY+=dx;rotX=THREE.MathUtils.clamp(rotX+dy,-.85,.7)}
+function bind(id,fn){document.getElementById(id).addEventListener('click',fn)}
+bind('lookLeft',()=>nudge(-.28,0));bind('lookRight',()=>nudge(.28,0));bind('lookUp',()=>nudge(0,-.2));bind('lookDown',()=>nudge(0,.2));bind('zoomIn',()=>{dist=Math.max(3.1,dist-.55)});bind('zoomOut',()=>{dist=Math.min(12,dist+.55)});bind('autoRotate',e=>{auto=!auto;e.currentTarget.textContent='AUTO ROTATE: '+(auto?'ON':'OFF')});bind('resetView',()=>{rotX=-.12;rotY=0;dist=8.4;auto=true;document.getElementById('autoRotate').textContent='AUTO ROTATE: ON'});
+ window.launchBloom3D=()=>{try{init()}catch(err){console.error(err);document.getElementById('bloomCaption').textContent='Your flower is here, but 3D graphics could not start in this browser.'}};
+</script>
+
+</body></html>
